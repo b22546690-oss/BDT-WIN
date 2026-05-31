@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BDT WIN - Game Lobby</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* =========================================
+           CSS VARIABLES & RESET
+        ========================================= */
+        :root {
+            --bg-main: #070f1e; 
+            --bg-card: #12213a; 
+            --primary-gold: #ffd700;
+            --primary-cyan: #00e5ff;
+            --text-main: #ffffff;
+            --text-muted: #8b8d99;
+            --green: #2ecc71;
+            --red: #f44336;
+            --violet: #9c27b0;
+            --yellow: #ffc107;
+            --blue: #2196f3;
+            --orange: #ff9800;
+            --gradient-gold: linear-gradient(135deg, #ffd700, #ffa500);
+            --gradient-dark: linear-gradient(145deg, #12213a, #0a1424); 
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background-color: var(--bg-main); color: var(--text-main); overflow-x: hidden; font-size: 14px; user-select: none; -webkit-tap-highlight-color: transparent; }
+        
+        .hidden { display: none !important; }
+        .card { background: var(--gradient-dark); border-radius: 20px; padding: 18px; margin-bottom: 15px; box-shadow: 0 10px 20px rgba(0,0,0,0.4); border: 1px solid rgba(255,215,0,0.1); }
+
+        #app-screen { 
+            min-height: 100vh; width: 100%; max-width: 500px; margin: auto; 
+            position: relative; padding-bottom: 70px; 
+            background-color: var(--bg-main); 
+        }
+
+        /* Header */
+        .top-bar { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            padding: 15px 20px; 
+            background: rgba(10, 20, 36, 0.98);
+            backdrop-filter: blur(10px);
+            position: sticky; 
+            top: 0; 
+            z-index: 100; 
+            border-bottom: 1px solid rgba(255,215,0,0.08);
+        }
+        .menu-btn { font-size: 22px; cursor: pointer; color: var(--primary-gold); width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(255,215,0,0.08); }
+        
+        .logo-center { 
+            font-size: 1.8rem; 
+            font-weight: 900; 
+            letter-spacing: 1px; 
+            text-align: center;
+            flex: 1;
+        }
+        .logo-color-left { color: #FFC107; }
+        .logo-color-right { color: #FFFFFF; }
+        
+        /* PREMIUM BALANCE DESIGN */
+        .balance-row {
+            display: flex;
+            justify-content: center;
+            padding: 10px 15px 5px; 
+            background: transparent; 
+            border-bottom: none; 
+            margin-top: -5px;
+        }
+        .balance-box { 
+            background: linear-gradient(145deg, #15243a, #0c1524);
+            padding: 6px 18px; 
+            border-radius: 30px; 
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px; 
+            border: 1px solid rgba(0, 229, 255, 0.25); 
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.4), inset 0 1px 3px rgba(255,255,255,0.05); 
+            min-width: 150px; 
+            transition: transform 0.2s;
+        }
+        .balance-box:active { transform: scale(0.97); }
+        
+        .balance-box .fa-wallet { 
+            color: #00e5ff; 
+            font-size: 14px; 
+            filter: drop-shadow(0 0 3px rgba(0, 229, 255, 0.5));
+        }
+        
+        .balance-amount-wrapper {
+            display: flex;
+            align-items: baseline;
+            gap: 3px;
+        }
+        .currency-sym {
+            color: #00e5ff; 
+            font-size: 12px; 
+            font-weight: bold;
+        }
+        .balance-amount {
+            font-weight: 900;
+            font-size: 17px; 
+            color: #ffffff; 
+            letter-spacing: 0.5px;
+            text-shadow: 0 1px 5px rgba(0, 229, 255, 0.4); 
+        }
+        
+        .balance-box .fa-rotate-right { 
+            color: #2ecc71; 
+            background: rgba(46, 204, 113, 0.1);
+            padding: 5px; 
+            border-radius: 50%;
+            font-size: 11px; 
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .balance-box .fa-rotate-right:active {
+            transform: rotate(180deg) scale(0.9); 
+            background: rgba(46, 204, 113, 0.3);
+        }
+
+        /* Sidebar Menu */
+        .sidebar-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); backdrop-filter: blur(5px); z-index: 1000; opacity: 0; pointer-events: none; transition: 0.3s; }
+        .sidebar-overlay.active { opacity: 1; pointer-events: auto; }
+        .sidebar { position: fixed; top: 0; left: -300px; width: 280px; height: 100%; background: var(--gradient-dark); z-index: 1001; transition: 0.3s; display: flex; flex-direction: column; overflow-y: auto; box-shadow: 2px 0 20px rgba(0,0,0,0.5); border-radius: 0 20px 20px 0; border-right: 1px solid rgba(255,215,0,0.1); }
+        .sidebar.active { left: 0; }
+        .sidebar-header { padding: 30px 20px; background: linear-gradient(145deg, #16243b, #0d1626); text-align: center; border-bottom: 1px solid rgba(255,215,0,0.08); }
+        .sidebar-avatar { width: 80px; height: 80px; border-radius: 50%; background: var(--gradient-gold); margin: 0 auto 15px; display: flex; align-items: center; justify-content: center; font-size: 40px; color: #000; border: 3px solid var(--primary-gold); }
+        .sidebar-name { font-size: 18px; font-weight: 600; margin-bottom: 5px; color: var(--primary-gold); }
+        .sidebar-uid-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: rgba(255,215,0,0.1);
+            padding: 6px 12px;
+            border-radius: 30px;
+            border: 1px solid rgba(255,215,0,0.2);
+            margin-top: 5px;
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .sidebar-uid {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        .copy-uid-btn {
+            color: var(--primary-gold);
+            cursor: pointer;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+        .copy-uid-btn:hover { transform: scale(1.1); }
+        .sidebar-links { padding: 15px 0; }
+        .sidebar-links div { padding: 15px 20px; cursor: pointer; display: flex; align-items: center; gap: 15px; color: var(--text-main); font-size: 15px; border-bottom: 1px solid rgba(255,215,0,0.02); transition: 0.2s; }
+        .sidebar-links div:hover { background: rgba(255,215,0,0.1); color: var(--primary-gold); }
+        .sidebar-links i { width: 24px; text-align: center; font-size: 18px; color: var(--primary-gold); }
+
+        /* HOME LOBBY STYLES */
+        .home-banner-container {
+            padding: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+        .home-banner {
+            width: 100%;
+            height: 160px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #15305b, #33658a);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .banner-text-side h2 {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--primary-gold);
+            margin-bottom: 5px;
+        }
+        .banner-text-side p {
+            font-size: 12px;
+            color: #fff;
+            opacity: 0.9;
+        }
+        .banner-icon-side i {
+            font-size: 80px;
+            color: rgba(255,215,0,0.15);
+            position: absolute;
+            right: 15px;
+            bottom: -10px;
+        }
+        
+        .lobby-notice-bar {
+            background: #0d192b;
+            padding: 10px 15px;
+            margin: 0 15px 15px 15px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 12px;
+            color: var(--primary-cyan);
+            border-left: 3px solid var(--primary-cyan);
+        }
+        .notice-scroll {
+            overflow: hidden;
+            white-space: nowrap;
+            width: 100%;
+        }
+        .notice-scroll span {
+            display: inline-block;
+            animation: marquee 15s linear infinite;
+        }
+        @keyframes marquee {
+            0% { transform: translate3d(100%, 0, 0); }
+            100% { transform: translate3d(-100%, 0, 0); }
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #fff;
+            padding: 0 15px 10px 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Lobby Game Navigation Filter Tabs */
+        .lobby-categories {
+            display: flex;
+            gap: 8px;
+            padding: 0 15px 15px 15px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .lobby-categories::-webkit-scrollbar {
+            display: none;
+        }
+        .category-tab {
+            background: #0f1a2b;
+            color: var(--text-muted);
+            padding: 10px 18px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .category-tab.active {
+            background: linear-gradient(135deg, #ffd700, #ffa500);
+            color: #050b14;
+            border-color: #ffd700;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.25);
+        }
+        .category-tab i {
+            font-size: 12px;
+        }
+        
+        /* PREMIUM & STYLISH GAME GRID */
+        .game-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            padding: 0 15px 25px 15px;
+        }
+        .game-card {
+            background: linear-gradient(145deg, #11213a, #070e1b);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 20px 14px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+        }
+        .game-card::before {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.02) 0%, transparent 65%);
+            pointer-events: none;
+        }
+        .game-card:active {
+            transform: scale(0.95) translateY(2px);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.25);
+        }
+        .game-card.active-game {
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        
+        /* Individual active types styled glows */
+        .game-card.active-game[onclick*="goToGame"] { border-bottom: 4px solid #ffd700; }
+        .game-card.active-game[onclick*="goToAviator"] { border-bottom: 4px solid #ff1744; }
+        .game-card.active-game[onclick*="goToMegaWheel"] { border-bottom: 4px solid #fbbf24; }
+        .game-card.active-game[onclick*="goToMines"] { border-bottom: 4px solid #f59e0b; }
+        .game-card.active-game[onclick*="goToSpinner"] { border-bottom: 4px solid #ff4757; }
+        .game-card.active-game[onclick*="goToCosmos"] { border-bottom: 4px solid #10b981; }
+        .game-card.active-game[onclick*="goToK3"] { border-bottom: 4px solid #ff5e57; }
+        
+        .game-card.locked-game {
+            background: linear-gradient(135deg, #0a111c, #040810);
+            border: 1px solid rgba(255, 255, 255, 0.02);
+            opacity: 0.8;
+        }
+
+        /* Game Card Icon Styling */
+        .game-card-icon {
+            font-size: 36px;
+            margin-bottom: 14px;
+            width: 76px;
+            height: 76px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        .game-card:hover .game-card-icon {
+            transform: scale(1.08);
+        }
+        .game-card-icon i {
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
+            z-index: 2;
+        }
+        .game-card-icon::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: inherit;
+            background: currentColor;
+            opacity: 0.12;
+            filter: blur(8px);
+            z-index: 1;
+        }
+        
+        /* Premium Gradients for Icon Backgrounds */
+        .icon-wingo { color: #ffd700; background: radial-gradient(circle, rgba(255, 215, 0, 0.15) 0%, rgba(255, 215, 0, 0.04) 100%); border: 1px solid rgba(255, 215, 0, 0.25); }
+        .icon-aviator { color: #ff1744; background: radial-gradient(circle, rgba(255, 23, 68, 0.15) 0%, rgba(255, 23, 68, 0.04) 100%); border: 1px solid rgba(255, 23, 68, 0.25); }
+        .icon-megawheel { color: #fbbf24; background: radial-gradient(circle, rgba(251, 191, 36, 0.15) 0%, rgba(251, 191, 36, 0.04) 100%); border: 1px solid rgba(251, 191, 36, 0.25); }
+        .icon-mines { color: #f59e0b; background: radial-gradient(circle, rgba(245, 158, 11, 0.15) 0%, rgba(245, 158, 11, 0.04) 100%); border: 1px solid rgba(245, 158, 11, 0.25); }
+        .icon-spinner { color: #ff4757; background: radial-gradient(circle, rgba(255, 71, 87, 0.15) 0%, rgba(255, 71, 87, 0.04) 100%); border: 1px solid rgba(255, 71, 87, 0.25); }
+        .icon-crashx { color: #10b981; background: radial-gradient(circle, rgba(16, 185, 129, 0.15) 0%, rgba(16, 185, 129, 0.04) 100%); border: 1px solid rgba(16, 185, 129, 0.25); }
+        .icon-k3 { color: #ff5e57; background: radial-gradient(circle, rgba(255, 94, 87, 0.15) 0%, rgba(255, 94, 87, 0.04) 100%); border: 1px solid rgba(255, 94, 87, 0.25); }
+
+        /* Locked Premium Game Icons */
+        .icon-crazytime { color: #ec4899; background: rgba(236, 72, 153, 0.08); border: 1px solid rgba(236, 72, 153, 0.15); }
+        .icon-plinko { color: #3b82f6; background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.15); }
+        .icon-dice { color: #a855f7; background: rgba(168, 85, 247, 0.08); border: 1px solid rgba(168, 85, 247, 0.15); }
+        .icon-joker { color: #e11d48; background: rgba(225, 29, 72, 0.08); border: 1px solid rgba(225, 29, 72, 0.15); }
+        .icon-dragontiger { color: #ef4444; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.15); }
+        .icon-roulette { color: #22c55e; background: rgba(34, 197, 94, 0.08); border: 1px solid rgba(34, 197, 94, 0.15); }
+        .icon-teenpatti { color: #f59e0b; background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.15); }
+        .icon-andarbahar { color: #06b6d4; background: rgba(6, 182, 212, 0.08); border: 1px solid rgba(6, 182, 212, 0.15); }
+        .icon-gems { color: #3b82f6; background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.15); }
+        .icon-limbo { color: #8b5cf6; background: rgba(139, 92, 246, 0.08); border: 1px solid rgba(139, 92, 246, 0.15); }
+        .icon-cricket { color: #10b981; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.15); }
+        .icon-sicbo { color: #f97316; background: rgba(249, 115, 22, 0.08); border: 1px solid rgba(249, 115, 22, 0.15); }
+        .icon-baccarat { color: #6366f1; background: rgba(99, 102, 241, 0.08); border: 1px solid rgba(99, 102, 241, 0.15); }
+        .icon-penalty { color: #e11d48; background: rgba(225, 29, 72, 0.08); border: 1px solid rgba(225, 29, 72, 0.15); }
+        .icon-ludo { color: #00e5ff; background: rgba(0, 229, 255, 0.08); border: 1px solid rgba(0, 229, 255, 0.15); }
+        .icon-space { color: #f59e0b; background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.15); }
+        .icon-coin { color: #ff1744; background: rgba(255, 23, 68, 0.08); border: 1px solid rgba(255, 23, 68, 0.15); }
+        .icon-blackjack { color: #2ecc71; background: rgba(46, 204, 113, 0.08); border: 1px solid rgba(46, 204, 113, 0.15); }
+        .icon-football { color: #ec4899; background: rgba(236, 72, 153, 0.08); border: 1px solid rgba(236, 72, 153, 0.15); }
+
+        .game-card h3 {
+            font-size: 14px;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            width: 100%;
+            letter-spacing: 0.2px;
+        }
+        .game-card p {
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            width: 100%;
+        }
+
+        /* Betting Card Footer Details */
+        .game-meta {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.04);
+            margin-top: auto;
+        }
+        .game-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.45);
+            font-weight: 500;
+        }
+        .game-meta-item i {
+            font-size: 9px;
+            color: var(--primary-cyan);
+        }
+        .game-meta-item.multiplier i {
+            color: #ffd700;
+        }
+
+        /* Badges styling */
+        .game-status-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 8px;
+            padding: 3px 7px;
+            border-radius: 6px;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+        }
+        .game-status-badge.live {
+            background: rgba(46, 204, 113, 0.15);
+            color: #2ecc71;
+            border: 1px solid rgba(46, 204, 113, 0.3);
+        }
+        .game-status-badge.hot {
+            background: rgba(231, 76, 60, 0.15);
+            color: #e74c3c;
+            border: 1px solid rgba(231, 76, 60, 0.3);
+        }
+        .game-status-badge.new {
+            background: rgba(0, 229, 255, 0.15);
+            color: #00e5ff;
+            border: 1px solid rgba(0, 229, 255, 0.3);
+        }
+        .game-status-badge.locked {
+            background: rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Bottom Nav */
+        .bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 500px; background: rgba(10, 20, 36, 0.98); backdrop-filter: blur(10px); display: flex; justify-content: space-around; padding: 12px 0; border-top: 1px solid rgba(255,215,0,0.08); z-index: 100; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; color: var(--text-muted); font-size: 11px; gap: 4px; cursor: pointer; transition: 0.2s; }
+        .nav-item i { font-size: 20px; }
+        .nav-item.active { color: var(--primary-gold); transform: translateY(-2px); }
+
+        .floating-support { position: fixed; bottom: 80px; right: 20px; width: 55px; height: 55px; background: var(--gradient-gold); color: #000; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 26px; box-shadow: 0 8px 20px rgba(255,215,0,0.4); z-index: 99; cursor: pointer; animation: bounce 2s infinite; }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+        /* Centered Toast System */
+        #toast-container { 
+            position: fixed; 
+            top: 50%; 
+            left: 50%; 
+            transform: translate(-50%, -50%); 
+            z-index: 99999; 
+            width: 85%; 
+            max-width: 350px; 
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            pointer-events: none; 
+        }
+        .toast { 
+            padding: 16px 20px; 
+            border-radius: 16px; 
+            font-size: 15px; 
+            font-weight: 700; 
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6); 
+            animation: popInCenter 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards, fadeOut 0.4s ease-out 2.6s forwards; 
+            opacity: 0;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .toast-error { background: linear-gradient(145deg, #e74c3c, #c0392b); }
+        .toast-info { background: linear-gradient(145deg, #3498db, #2980b9); }
+
+        @keyframes popInCenter { 
+            0% { transform: scale(0.5); opacity: 0; } 
+            100% { transform: scale(1); opacity: 1; } 
+        }
+        @keyframes fadeOut {
+            0% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0; transform: scale(0.9); }
+        }
+
+        /* Maintenance Overlay */
+        #maintenance-overlay { position: fixed; top:0; left:0; width:100%; height:100%; background: var(--bg-main); z-index: 10000; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px; }
+    </style>
+</head>
+<body>
+
+    <div id="toast-container"></div>
+
+    <!-- Maintenance Overlay -->
+    <div id="maintenance-overlay" class="hidden">
+        <i class="fa-solid fa-triangle-exclamation" style="font-size: 60px; color: var(--yellow); margin-bottom: 20px;"></i>
+        <h1 style="color: var(--text-main); margin-bottom: 10px;">Under Maintenance</h1>
+        <p style="color: var(--text-muted);">We are currently updating our app to serve you better. Please come back later!</p>
+    </div>
+
+    <!-- MAIN APP SCREEN -->
+    <div id="app-screen">
+        
+        <div class="top-bar">
+            <div><i class="fa-solid fa-bars menu-btn" onclick="openSidebar()"></i></div>
+            <div class="logo-center">BDT WIN</div>
+            <div style="width: 40px;"></div> 
+        </div>
+
+        <div class="balance-row">
+            <div class="balance-box">
+                <i class="fa-solid fa-wallet"></i> 
+                <div class="balance-amount-wrapper">
+                    <span class="currency-sym">৳</span>
+                    <span class="balance-amount" id="user-balance">0.00</span>
+                </div>
+                <i class="fa-solid fa-rotate-right" onclick="location.reload()"></i>
+            </div>
+        </div>
+
+        <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-avatar">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+                <h3 class="sidebar-name" id="sidebar-name">User Name</h3>
+                <div class="sidebar-uid-wrapper">
+                    <span class="sidebar-uid" id="sidebar-uid">UID: 12345678</span>
+                    <i class="fa-regular fa-copy copy-uid-btn" onclick="copyUID()"></i>
+                </div>
+                <p style="color: var(--text-muted); font-size: 12px; margin-top: 10px;" id="sidebar-phone">01XXXXXXXXX</p>
+            </div>
+            <div class="sidebar-links">
+                <div onclick="sidebarGoTo('home')"><i class="fa-solid fa-house"></i> Home</div>
+                <div onclick="sidebarGoTo('leaderboard')"><i class="fa-solid fa-trophy"></i> Leaderboard</div>
+                <div onclick="sidebarGoTo('refer')"><i class="fa-solid fa-share-nodes"></i> Refer & Earn</div>
+                <div onclick="sidebarGoTo('bonus')"><i class="fa-solid fa-gift"></i> Bonus</div>
+                <div onclick="sidebarGoTo('wallet')"><i class="fa-solid fa-wallet"></i> Wallet</div>
+                <div onclick="sidebarGoTo('my-history')"><i class="fa-solid fa-clock-rotate-left"></i> History</div>
+                <div onclick="sidebarGoTo('support')"><i class="fa-solid fa-headset"></i> Support</div>
+                <div onclick="sidebarGoTo('account')"><i class="fa-solid fa-lock"></i> Change Password</div>
+                <div onclick="sidebarGoTo('logout')"><i class="fa-solid fa-right-from-bracket" style="color:var(--red);"></i> Log Out</div>
+            </div>
+        </div>
+
+        <!-- View: Home Lobby -->
+        <div id="view-home">
+            <div class="home-banner-container">
+                <div class="home-banner">
+                    <div class="banner-text-side">
+                        <h2> RG WIN</h2>
+                        <p>Win Rewards hourly and enjoy fast automated payouts.</p>
+                    </div>
+                    <div class="banner-icon-side">
+                        <i class="fa-solid fa-dice-d20"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lobby-notice-bar">
+                <i class="fa-solid fa-bullhorn"></i>
+                <div class="notice-scroll">
+                    <span id="lobby-notice-text">Welcome to BDT WIN! Play WinGo Lottery, Aviator and Mega Wheel games to win amazing cash rewards daily.</span>
+                </div>
+            </div>
+
+            <div class="section-title">
+                <i class="fa-solid fa-gamepad" style="color: var(--primary-gold);"></i> Game Lobby
+            </div>
+
+            <!-- Categories Tabs (Rearranged and Styled) -->
+            <div class="lobby-categories">
+                <div class="category-tab active" onclick="filterGames('popular', this)"><i class="fa-solid fa-fire" style="color: #e74c3c;"></i> Popular</div>
+                <div class="category-tab" onclick="filterGames('lottery', this)"><i class="fa-solid fa-ticket" style="color: #ffd700;"></i> Lottery</div>
+                <div class="category-tab" onclick="filterGames('slots', this)"><i class="fa-solid fa-cubes" style="color: #f59e0b;"></i> Slots</div>
+                <div class="category-tab" onclick="filterGames('all', this)"><i class="fa-solid fa-border-all"></i> All Games</div>
+                <div class="category-tab" onclick="filterGames('crash', this)"><i class="fa-solid fa-bolt" style="color: #00e5ff;"></i> Crash</div>
+                <div class="category-tab" onclick="filterGames('cards', this)"><i class="fa-solid fa-heart" style="color: #e11d48;"></i> Cards</div>
+            </div>
+
+            <div class="game-grid">
+                <!-- ================= ACTIVE PLAYABLE GAMES ================= -->
+                
+                <!-- 1. WinGo Active Game (প্রথমে) -->
+                <div class="game-card active-game" data-categories="lottery popular" onclick="goToGame()">
+                    <span class="game-status-badge hot">HOT</span>
+                    <div class="game-card-icon icon-wingo"><i class="fa-solid fa-coins"></i></div>
+                    <h3>WinGo Lottery</h3>
+                    <p>30s, 1m, 3m, 5m Rooms</p>
+                    <div class="game-meta">
+                        <div class="game-meta-item"><i class="fa-solid fa-users"></i> 4.5k+</div>
+                        <div class="game-meta-item multiplier"><i class="fa-solid fa-bolt"></i> 9x</div>
+                    </div>
+                </div>
+
+                <!-- 2. K3 Dice Game (তারপর) -->
+                <div class="game-card active-game" data-categories="lottery popular" onclick="goToK3()">
+                    <span class="game-status-badge hot">HOT</span>
+                    <div class="game-card-icon icon-k3"><i class="fa-solid fa-dice"></i></div>
+                    <h3>K3 Dice Game</h3>
+                    <p>Premium 3-Dice Rolling Betting</p>
+                    <div class="game-meta">
+                        <div class="game-meta-item"><i class="fa-solid fa-users"></i> 3.8k+</div>
+                        <div class="game-meta-item multiplier"><i class="fa-solid fa-bolt"></i> 207x</div>
+                    </div>
+                </div>
+
+                <!-- 3. Crazy Time / Mega Wheel Active Game (তারপর) -->
+                <div class="game-card active-game" data-categories="lottery popular" onclick="goToMegaWheel()">
+                    <span class="game-status-badge live">LIVE</span>
+                    <div class="game-card-icon icon-megawheel"><i class="fa-solid fa-dharmachakra"></i></div>
+                    <h3>Crazy Time</h3>
+                    <p>Real-time Multiplayer Wheel</p>
+                    <div class="game-meta">
+                        <div class="game-meta-item"><i class="fa-solid fa-users"></i> 2.1k+</div>
+                        <div class="game-meta-item multiplier"><i class="fa-solid fa-bolt"></i> 50x</div>
+                    </div>
+                </div>
+                
+                <!-- Aviator Flight Game -->
+                <div class="game-card active-game" data-categories="crash popular" onclick="goToAviator()">
+                    <span class="game-status-badge live">LIVE</span>
+                    <div class="game-card-icon icon-aviator"><i class="fa-solid fa-plane-departure"></i></div>
+                    <h3>Aviator Flight</h3>
+                    <p>Premium High Crash Engine</p>
+                    <div class="game-meta">
+                        <div class="game-meta-item"><i class="fa-solid fa-users"></i> 12.8k+</div>
+                        <div class="game-meta-item multiplier"><i class="fa-solid fa-bolt"></i> 100x</div>
+                    </div>
+                </div>
+
+                <!-- Mines Mobile -->
+                <div class="game-card active-game" data-categories="slots popular" onclick="goToMines()">
+                    <span class="game-status-badge live">LIVE</span>
+                    <div class="game-card-icon icon-mines"><i class="fa-solid fa-burst"></i></div>
+                    <h3>Mines Mobile</h3>
+                    <p>Avoid mines to double BDT</p>
+                    <div class="game-meta">
+                        <div class="game-meta-item"><i class="fa-solid fa-users"></i> 3.4k+</div>
+                        <div class="game-meta-item multiplier"><i class="fa-solid fa-bolt"></i> 25x</div>
+                    </div>
+                </div>
+
+                <!-- Premium Spinner -->
+                <div class="game-card active-game" data-categories="slots popular" onclick="goToSpinner()">
+                    <span class="game-status-badge live">LIVE</span>
+                    <div class="game-card-icon icon-spinner"><i class="fa-solid fa-circle-notch"></i></div>
+                    <h3>Premium Spinner</h3>
+                    <p>Spin & Get Up To 10x Rewards</p>
+                    <div class="game-meta">
+                        <div class="game-meta-item"><i class="fa-solid fa-users"></i> 5.1k+</div>
+                        <div class="game-meta-item multiplier"><i class="fa-solid fa-bolt"></i> 10x</div>
+                    </div>
+                </div>
+
+                <!-- Crash X / Cosmos -->
+                <div class="game-card active-game" data-categories="crash popular" onclick="goToCosmos()">
+                    <span class="game-status-badge live">LIVE</span>
+                    <div class="game-card-icon icon-crashx"><i class="fa-solid fa-chart-line"></i></div>
+                    <h3>Crash X</h3>
+                    <p>Premium Real-Time Multiplier</p>
+                    <div class="game-meta">
+                        <div class="game-meta-item"><i class="fa-solid fa-users"></i> 4.5k+</div>
+                        <div class="game-meta-item multiplier"><i class="fa-solid fa-bolt"></i> 500x</div>
+                    </div>
+                </div>
+
+                <!-- ================= LOCKED PREMIUM GAMES ================= -->
+                <!-- Plinko Master -->
+                <div class="game-card locked-game" data-categories="slots" onclick="showToast('This game is currently locked. Stay tuned for updates!')">
+                    <span class="game-status-badge locked">LOCKED</span>
+                    <div class="game-card-icon icon-plinko"><i class="fa-solid fa-braille"></i></div>
+                    <h3>Plinko Master</h3>
+                    <p>High-Stakes Drop Game</p>
+                    <div class="game-meta">
+                        <div class="game-meta-item"><i class="fa-solid fa-lock"></i> Soon</div>
+                        <div class="game-meta-item multiplier"><i class="fa-solid fa-bolt"></i> 110x</div>
+                    </div>
+                </div>
+
+                <!-- Double Win Dice -->
+                <div class="game-card locked-game" data-categories="slots" onclick="showToast('This game is currently locked. Stay tuned for updates!')">
+                    <span class="game-status-badge locked">LOCKED</span>
+                    <div class="game-card-icon icon-dice"><i class="fa-solid fa-dice"></i></div>
+                    <h3>Double Win Dice</h3>
+                    <p>Dynamic 3D Dice Rolling</p>
+                    <div class="game-meta">
+                        <div class="game-meta-item"><i class="fa-solid fa-lock"></i> Soon</div>
+                        <div class="game-meta-item multiplier"><i class="fa-solid fa-bolt"></i> 6x</div>
+                    </div>
+                </div>
+
+                <!-- Joker's Luck -->
+                <div class="game-card locked-game" data-categories="slots" onclick="showToast('This game is currently locked. Stay tuned for updates!')">
+                    <span class="game-status-badge locked">LOCKED</span>
+                    <div class="game-card-icon icon-joker"><i class="fa-solid fa-mask"></i></div>
+                    <h3>Joker's Luck</h3>
+                    <p>Classic Slot Machine Action</p>
+                    <div class="game-meta">
+                        <div class="game-meta-item"><i class="fa-solid fa-lock"></i> Soon</div>
+                        <div class="game-meta-item multiplier"><i class="fa-solid fa-bolt"></i> 150x</div>
+                    </div>
+                </div>
+
+                <!-- Dragon Tiger -->
+                <div class="game-card locked-game" data-categories="cards" onclick="showToast('This game is currently locked. Stay tuned for updates!')">
+                    <span class="game-status-badge locked">LOCKED</span>
+                    <div class="game-card-icon icon-dragontiger"><i class="fa-solid fa-dragon"></i></div>
+                    <h3>Dragon Tiger</h3>
+                    <p>Fast-Paced Card Game</p>
+                    <div class="game-meta">
+                        <div class="game-meta-item"><i class="fa-solid fa-lock"></i> Soon</div>
+                        <div class="game-meta-item multiplier"><i class="fa-solid fa-bolt"></i> 2x</div>
+                    </div>
+                </div>
+
+                <!-- Roulette Royale -->
+                <div class="game-card locked-game" data-categories="lottery" onclick="showToast('This game is currently locked. Stay tuned for updates!')">
+                    <span class="game-status-badge locked">LOCKED</span>
+                    <div class="game-card-icon icon-roulette"><i class="fa-solid fa-circle-dot"></i></div>
+                    <h3>Roulette Royale</h3>
+                    <p>Authentic European Table</p>
+                    <div class="game-meta">
+                        <div class="game-meta-item"><i class="fa-solid fa-lock"></i> Soon</div>
+                        <div class="game-meta-item multiplier"><i class="fa-solid fa-bolt"></i> 36x</div>
+                    </div>
+                </div>
+
+                <!-- Teen Patti -->
+                <div class="game-card locked-game" data-categories="cards" onclick="showToast('This game is currently locked. Stay tuned for updates!')">
+                    <span class="game-status-badge locked">LOCKED</span>
+                    <div class="game-card-icon icon-teenpatti"><i class="fa-solid fa-layer-group"></i></div>
+                    <h3>Teen Patti</h3>
+                    <p>Traditional Card Classic</p>
+                    <div class="game-meta">
+                        <div class="game-meta-item"><i class="fa-solid fa-lock"></i> Soon</div>
+                        <div class="game-meta-item multiplier"><i class="fa-solid fa-bolt"></i> 10x</div>
+                    </div>
+                </div>
+
+                <!-- Andar Bahar -->
+                <div class="game-card locked-game" data-categories="cards" onclick="showToast('This game is currently locked. Stay tuned for updates!')">
+                    <span class="game-status-badge locked">LOCKED</span>
+                    <div class="game-card-icon icon-andarbahar"><i class="fa-solid fa-shuffle"></i></div>
+                    <h3>Andar Bahar</h3>
+                    <p>Pure Luck Indian Card Game</p>
+                    <div class="game-meta">
+                        <div class="game-meta-item"><i class="fa-solid fa-lock"></i> Soon</div>
+                        <div class="game-meta-item multiplier"><i class="fa-solid fa-bolt"></i> 1.9x</div>
+                    </div>
+                </div>
+
+                <!-- Fortune Gems -->
+                <div class="game-card locked-game" data-categories="slots" onclick="showToast('This game is currently locked. Stay tuned for updates!')">
+                    <span class="game-status-badge locked">LOCKED</span>
+                    <div class="game-card-icon icon-gems"><i class="fa-solid fa-gem"></i></div>
+                    <h3>Fortune Gems</h3>
+                    <p>Jewel-Themed Multiplier Slot</p>
+                    <div class="game-meta">
+                        <div class="game-meta-item"><i class="fa-solid fa-lock"></i> Soon</div>
+                        <div class="game-meta-item multiplier"><i class="fa-solid fa-bolt"></i> 80x</div>
+                    </div>
+                </div>
+
+                <!-- Limbo Rider -->
+                <div class="game-card locked-game" data-categories="crash" onclick="showToast('This game is currently locked. Stay tuned for updates!')">
+                    <span class="game-status-badge locked">LOCKED</span>
+                    <div class="game-card-icon icon-limbo"><i class="fa-solid fa-gauge-high"></i></div>
+                    <h3>Limbo Rider</h3>
+                    <p>Set Your Multiplier Targets</p>
+                    <div class="game-meta">
+                        <div class="game-meta-item"><i class="fa-solid fa-lock"></i> Soon</div>
+                        <div class="game-meta-item multiplier"><i class="fa-solid fa-bolt"></i> 1000x</div>
+                    </div>
+                </div>
+
+                <!-- Cricket Star -->
+                <div class="game-card locked-game" data-categories="crash" onclick="showToast('This game is currently locked. Stay tuned for updates!')">
+                    <span class="game-status-badge locked">LOCKED</span>
+                    <div class="game-card-icon icon-cricket"><i class="fa-solid fa-baseball-bat-ball"></i></div>
+                    <h3>Cricket Star</h3>
+                    <p>Sports-Crash Fast Predictor</p>
+                    <div class="game-meta">
+                        <div class="game-meta-item"><i class="fa-solid fa-lock"></i> Soon</div>
+                        <div class="game-meta-item multiplier"><i class="fa-solid fa-bolt"></i> 200x</div>
+                    </div>
+                </div>
+
+                <!-- Sic Bo Multiplier -->
+                <div class="game-card locked-game" data-categories="slots" onclick="showToast('This game is currently locked. Stay tuned for updates!')">
+                    <span class="game-status-badge locked">LOCKED</span>
+                    <div class="game-card-icon icon-sicbo"><i class="fa-solid fa-cubes"></i></div>
+                    <h3>Sic Bo Multiplier</h3>
+                    <p>Three Dice Betting Multipliers</p>
+                    <div class="game-meta">
+                        <div class="game-meta-item"><i class="fa-solid fa-lock"></i> Soon</div>
+                        <div class="game-meta-item multiplier"><i class="fa-solid fa-bolt"></i> 150x</div>
+                    </div>
+                </div>
+
+                <!-- Baccarat Pro -->
+                <div class="game-card locked-game" data-categories="cards" onclick="showToast('This game is currently locked. Stay tuned for updates!')">
+                    <span class="game-status-badge locked">LOCKED</span>
+                    <div class="game-card-icon icon-baccarat"><i class="fa-solid fa-id-card"></i></div>
+                    <h3>Baccarat Pro</h3>
+                    <p>Premium Banker Player Odds</p>
+                    <div class="game-meta">
+                        <div class="game-meta-item"><i class="fa-solid fa-lock"></i> Soon</div>
+                        <div class="game-meta-item multiplier"><i class="fa-solid fa-bolt"></i> 9x</div>
+                    </div>
+                </div>
+
+                <!-- Penalty Shootout -->
+                <div class="game-card locked-game" data-categories="crash" onclick="showToast('This game is currently locked. Stay tuned for updates!')">
+                    <span class="game-status-badge locked">LOCKED</span>
+                    <div class="game-card-icon icon-penalty"><i class="fa-solid fa-futbol"></i></div>
+                    <h3>Penalty Shootout</h3>
+                    <p>Kick & Score Multiplier</p>
+                    <div class="game-meta">
+                        <div class="game-meta-item"><i class="fa-solid fa-lock"></i> Soon</div>
+                        <div class="game-meta-item multiplier"><i class="fa-solid fa-bolt"></i> 30x</div>
+                    </div>
+                </div>
+
+                <!-- Ludo Ultimate -->
+                <div class="game-card locked-game" data-categories="slots" onclick="showToast('This game is currently locked. Stay tuned for updates!')">
+                    <span class="game-status-badge locked">LOCKED</span>
+                    <div class="game-card-icon icon-ludo"><i class="fa-solid fa-dice-four"></i></div>
+                    <h3>Ludo Ultimate</h3>
+                    <p>Play & Win Classic Board</p>
+                    <div class="game-meta">
+                        <div class="game-meta-item"><i class="fa-solid fa-lock"></i> Soon</div>
+                        <div class="game-meta-item multiplier"><i class="fa-solid fa-bolt"></i> 4x</div>
+                    </div>
+                </div>
+
+                <!-- Space XY -->
+                <div class="game-card locked-game" data-categories="crash" onclick="showToast('This game is currently locked. Stay tuned for updates!')">
+                    <span class="game-status-badge locked">LOCKED</span>
+                    <div class="game-card-icon icon-space"><i class="fa-solid fa-rocket"></i></div>
+                    <h3>Space XY</h3>
+                    <p>Interstellar Flight Crash</p>
+                    <div class="game-meta">
+                        <div class="game-meta-item"><i class="fa-solid fa-lock"></i> Soon</div>
+                        <div class="game-meta-item multiplier"><i class="fa-solid fa-bolt"></i> 250x</div>
+                    </div>
+                </div>
+
+                <!-- Coin Flip -->
+                <div class="game-card locked-game" data-categories="slots" onclick="showToast('This game is currently locked. Stay tuned for updates!')">
+                    <span class="game-status-badge locked">LOCKED</span>
+                    <div class="game-card-icon icon-coin"><i class="fa-solid fa-circle-half-stroke"></i></div>
+                    <h3>Coin Flip</h3>
+                    <p>Heads or Tails Quick Bet</p>
+                    <div class="game-meta">
+                        <div class="game-meta-item"><i class="fa-solid fa-lock"></i> Soon</div>
+                        <div class="game-meta-item multiplier"><i class="fa-solid fa-bolt"></i> 2x</div>
+                    </div>
+                </div>
+
+                <!-- Blackjack Elite -->
+                <div class="game-card locked-game" data-categories="cards" onclick="showToast('This game is currently locked. Stay tuned for updates!')">
+                    <span class="game-status-badge locked">LOCKED</span>
+                    <div class="game-card-icon icon-blackjack"><i class="fa-solid fa-spade"></i></div>
+                    <h3>Blackjack Elite</h3>
+                    <p>Standard Vegas 21 Betting</p>
+                    <div class="game-meta">
+                        <div class="game-meta-item"><i class="fa-solid fa-lock"></i> Soon</div>
+                        <div class="game-meta-item multiplier"><i class="fa-solid fa-bolt"></i> 3x</div>
+                    </div>
+                </div>
+
+                <!-- Football Star -->
+                <div class="game-card locked-game" data-categories="crash" onclick="showToast('This game is currently locked. Stay tuned for updates!')">
+                    <span class="game-status-badge locked">LOCKED</span>
+                    <div class="game-card-icon icon-football"><i class="fa-regular fa-futbol"></i></div>
+                    <h3>Football Star</h3>
+                    <p>Soccer Instant Predictor</p>
+                    <div class="game-meta">
+                        <div class="game-meta-item"><i class="fa-solid fa-lock"></i> Soon</div>
+                        <div class="game-meta-item multiplier"><i class="fa-solid fa-bolt"></i> 50x</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="floating-support" onclick="openSupportLink()">
+            <i class="fa-solid fa-headset"></i>
+        </div>
+
+        <!-- BOTTOM NAVIGATION -->
+        <div class="bottom-nav">
+            <div class="nav-item active" onclick="location.reload()"><i class="fa-solid fa-house"></i> Home</div>
+            <div class="nav-item" onclick="window.location.href='index.html?tab=leaderboard'"><i class="fa-solid fa-trophy"></i> Ranking</div>
+            <div class="nav-item" onclick="window.location.href='index.html?tab=wallet'"><i class="fa-solid fa-wallet"></i> Wallet</div>
+            <div class="nav-item" onclick="window.location.href='index.html?tab=refer'"><i class="fa-solid fa-share-nodes"></i> Refer</div>
+            <div class="nav-item" onclick="window.location.href='index.html?tab=account'"><i class="fa-solid fa-circle-user"></i> Account</div>
+        </div>
+    </div>
+
+    <!-- =========================================
+         JAVASCRIPT & FIREBASE LOGIC
+    ========================================= -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+        import { getDatabase, ref, onValue, get } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDQCLTsR2X1b3CKrWXA7YaHB06141BEGvk",
+            authDomain: "earnmaster-bd-3a690.firebaseapp.com",
+            databaseURL: "https://earnmaster-bd-3a690-default-rtdb.firebaseio.com",
+            projectId: "earnmaster-bd-3a690",
+            storageBucket: "earnmaster-bd-3a690.firebasestorage.app",
+            messagingSenderId: "317769664780",
+            appId: "1:317769664780:web:254096c8224fa99ee5e129"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        window.currentUser = null;
+        let globalSupportLink = "https://t.me/your_admin_username"; 
+
+        window.showToast = (msg) => {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            let typeClass = 'toast-info';
+            let iconHtml = '<i class="fa-solid fa-circle-info"></i>';
+            let msgLower = msg.toLowerCase();
+
+            if(msgLower.includes('failed') || msgLower.includes('error') || msgLower.includes('locked')) {
+                typeClass = 'toast-error';
+                iconHtml = '<i class="fa-solid fa-circle-xmark"></i>';
+            }
+
+            toast.className = `toast ${typeClass}`;
+            toast.innerHTML = `${iconHtml} <span>${msg}</span>`;
+            
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        };
+
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                window.currentUser = user;
+                fetchUserData(user.uid);
+            } else {
+                window.location.href = "index.html";
+            }
+        });
+
+        function fetchUserData(uid) {
+            onValue(ref(db, `users/${uid}`), (snapshot) => {
+                const data = snapshot.val();
+                if(data) {
+                    if(data.isBlocked) {
+                        showToast("Your account has been blocked by Admin.");
+                        logOut();
+                        return;
+                    }
+                    document.getElementById('user-balance').innerText = (data.balance || 0).toFixed(2);
+                    if(document.getElementById('sidebar-name')) document.getElementById('sidebar-name').innerText = data.name || "User";
+                    if(document.getElementById('sidebar-phone')) document.getElementById('sidebar-phone').innerText = data.phone || "";
+                    document.getElementById('sidebar-uid').innerText = `UID: ${uid.substring(0, 8).toUpperCase()}`;
+                }
+            });
+        }
+
+        onValue(ref(db, 'settings'), snap => {
+            if(snap.exists()) {
+                const s = snap.val();
+                if(s.appName) {
+                    document.title = s.appName.replace('-', '');
+                    let formattedLogoHTML = "";
+                    if(s.appName.includes('-')) {
+                        let parts = s.appName.split('-');
+                        let leftPart = parts[0]; 
+                        let rightPart = parts.slice(1).join('').trim(); 
+                        formattedLogoHTML = `<span class="logo-color-left">${leftPart.toUpperCase()}</span><span class="logo-color-right">${rightPart.toUpperCase()}</span>`;
+                    } else {
+                        formattedLogoHTML = `<span class="logo-color-left">${s.appName.toUpperCase()}</span>`;
+                    }
+                    document.querySelectorAll('.logo-center').forEach(el => {
+                        el.innerHTML = formattedLogoHTML;
+                    });
+                }
+                if(s.supportLink) globalSupportLink = s.supportLink;
+                if(s.lobbyNotice) {
+                    document.getElementById('lobby-notice-text').innerText = s.lobbyNotice;
+                }
+                if(s.maintenance === true) {
+                    document.getElementById('maintenance-overlay').classList.remove('hidden');
+                } else {
+                    document.getElementById('maintenance-overlay').classList.add('hidden');
+                }
+            }
+        });
+
+        // Updated Filter Logic
+        window.filterGames = (category, element) => {
+            document.querySelectorAll('.category-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            element.classList.add('active');
+
+            document.querySelectorAll('.game-card').forEach(card => {
+                const cardCategories = card.getAttribute('data-categories') || '';
+                if(category === 'all' || cardCategories.includes(category)) {
+                    card.classList.remove('hidden');
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+        };
+
+        window.openSidebar = () => {
+            document.getElementById('sidebar').classList.add('active');
+            document.getElementById('sidebar-overlay').classList.add('active');
+        };
+        window.closeSidebar = () => {
+            document.getElementById('sidebar').classList.remove('active');
+            document.getElementById('sidebar-overlay').classList.remove('active');
+        };
+
+        window.sidebarGoTo = (action) => {
+            closeSidebar();
+            if(action === 'home') return;
+            if(action === 'support') openSupportLink();
+            else if(action === 'logout') logOut();
+            else window.location.href = `index.html?tab=${action}`;
+        };
+
+        window.copyUID = () => {
+            const uidText = window.currentUser ? window.currentUser.uid.substring(0, 8).toUpperCase() : "";
+            if(!uidText) return;
+            navigator.clipboard.writeText(uidText).then(() => showToast("UID Copied!"));
+        };
+
+        window.openSupportLink = () => {
+            if(globalSupportLink) {
+                let finalLink = globalSupportLink;
+                if (finalLink.startsWith('tg:resolve?domain=')) {
+                    finalLink = 'https://t.me/' + finalLink.split('=')[1];
+                } else if (finalLink.startsWith('tg://resolve?domain=')) {
+                    finalLink = 'https://t.me/' + finalLink.split('=')[1];
+                } else if (finalLink.startsWith('@')) {
+                    finalLink = 'https://t.me/' + finalLink.substring(1);
+                }
+                window.open(finalLink, '_blank', 'noopener,noreferrer');
+            }
+        };
+
+        window.logOut = () => signOut(auth).then(() => { window.location.href = "index.html"; });
+
+        window.goToGame = () => { window.location.href = 'wingo.html'; };
+        window.goToAviator = () => { window.location.href = 'aviator.html'; };
+        window.goToMegaWheel = () => { window.location.href = 'MegaWheel.html'; };
+        window.goToMines = () => { window.location.href = 'MinesMobile.html'; };
+        window.goToSpinner = () => { window.location.href = 'spinner.html'; };
+        window.goToCosmos = () => { window.location.href = 'cosmos.html'; };
+        window.goToK3 = () => { window.location.href = 'k3.html'; };
+    </script>
+</body>
+</html>

@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>প্রিমিয়াম ডার্ক স্পিনার ও বেটিং গেম</title>
+    <style>
+        :root {
+            --primary: #ff4757;
+            --primary-hover: #ff6b81;
+            --accent: #f1c40f;
+            --bg-dark: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        /* সমস্ত উপাদানের জন্য বক্স-সাইজিং নিশ্চিত করা */
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: radial-gradient(circle at center, #1e293b, #0f172a, #020617);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        /* ব্যাক বাটন ও হেডার এরিয়া */
+        .game-header {
+            width: 100%;
+            max-width: 950px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 0 10px;
+        }
+        
+        .back-btn {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid var(--border-color);
+            color: #cbd5e1;
+            padding: 10px 18px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+        
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            color: #fff;
+        }
+
+        /* প্রিমিয়াম ব্যালেন্স ইন্ডিকেটর (HUD) */
+        .premium-balance-hud {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            border: 2px solid rgba(16, 185, 129, 0.3);
+            border-radius: 20px;
+            padding: 12px 40px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 
+                        inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                        0 0 15px rgba(16, 185, 129, 0.15);
+            min-width: 300px;
+            text-align: center;
+            position: relative;
+            animation: pulseGlow 2s infinite alternate;
+        }
+
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 0 0 15px rgba(16, 185, 129, 0.1); }
+            100% { box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 0 0 25px rgba(16, 185, 129, 0.25); }
+        }
+
+        .hud-title {
+            font-size: 0.8rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+
+        .hud-amount {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #10b981;
+            text-shadow: 0 0 15px rgba(16, 185, 129, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .hud-icon {
+            font-size: 1.8rem;
+        }
+
+        /* মূল গেম কন্টেইনার */
+        .game-wrapper {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            gap: 40px;
+            max-width: 950px;
+            width: 100%;
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            padding: 30px;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        /* স্পিনার সেকশন */
+        .spinner-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+        }
+
+        .spinner-outer-box {
+            position: relative;
+            padding: 25px 15px 15px 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* প্রিমিয়াম নির্দেশক কাঁটা */
+        .pointer {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 16px solid transparent;
+            border-right: 16px solid transparent;
+            border-top: 32px solid var(--primary);
+            z-index: 20;
+            filter: drop-shadow(0 4px 8px rgba(255, 71, 87, 0.5));
+            transform-origin: top center;
+            transition: transform 0.05s ease;
+        }
+
+        /* রিয়ালিস্টিক মেটালিক ডিজাইন */
+        .speaker-container {
+            position: relative;
+            width: 320px;
+            height: 320px;
+            border: 12px solid #1e293b;
+            border-radius: 50%;
+            background: #0f172a;
+            box-shadow: 
+                0 0 0 4px #475569,
+                0 20px 40px rgba(0, 0, 0, 0.8),
+                inset 0 0 30px rgba(0, 0, 0, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* ঘূর্ণায়মান চাকা */
+        .wheel {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-radius: 50%;
+            background: conic-gradient(
+                #eab308 0deg 30deg, 
+                #475569 30deg 30.5deg, 
+                #1e293b 30.5deg 140deg, 
+                #475569 140deg 140.5deg, 
+                #0f172a 140.5deg 250deg, 
+                #475569 250deg 250.5deg, 
+                #1e293b 250.5deg 359.5deg,
+                #475569 359.5deg 360deg
+            );
+            transition: transform 5.5s cubic-bezier(0.15, 0.85, 0.2, 1);
+        }
+
+        /* চাকার চারপাশের ত্রিমাত্রিক শ্যাডো */
+        .wheel::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            border-radius: 50%;
+            background: radial-gradient(circle, transparent 40%, rgba(0, 0, 0, 0.45) 100%);
+            pointer-events: none;
+        }
+
+        /* ভেতরের উপাদানগুলোর স্টাইল */
+        .item {
+            position: absolute;
+            width: 70px;
+            height: 70px;
+            font-size: 38px;
+            font-weight: bold;
+            color: var(--accent);
+            text-align: center;
+            line-height: 70px;
+            top: 50%;
+            left: 50%;
+            margin-top: -35px;
+            margin-left: -35px;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.6));
+            user-select: none;
+        }
+
+        /* কোণ অনুযায়ী সঠিক অবস্থান নিশ্চিত করতে ৯০ ডিগ্রি বিয়োগ করে হিসাব করা হয়েছে */
+        .item:nth-child(1) { 
+            transform: rotate(-75deg) translate(105px) rotate(75deg); 
+            color: #0f172a; 
+            font-weight: 900;
+            text-shadow: 0 1px 3px rgba(255, 255, 255, 0.6);
+            font-size: 36px;
+        }
+        .item:nth-child(2) { transform: rotate(-5deg) translate(105px) rotate(5deg); }
+        .item:nth-child(3) { transform: rotate(105deg) translate(105px) rotate(-105deg); }
+        .item:nth-child(4) { transform: rotate(215deg) translate(105px) rotate(-215deg); }
+
+        /* মাঝখানের মেটালিক ক্যাপ */
+        .center-cap {
+            position: absolute;
+            width: 70px;
+            height: 70px;
+            background: radial-gradient(circle, #334155 10%, #020617 100%);
+            border-radius: 50%;
+            border: 4px solid #475569;
+            box-shadow: 
+                0 6px 15px rgba(0,0,0,0.8),
+                inset 0 2px 5px rgba(255,255,255,0.2);
+            z-index: 5;
+        }
+
+        /* বেটিং কন্ট্রোল প্যানেল */
+        .betting-section {
+            flex: 1.1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            width: 100%;
+        }
+
+        /* টার্গেট সিলেক্টর গ্রিড */
+        .section-title {
+            font-size: 1rem;
+            color: #cbd5e1;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .target-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .target-btn {
+            background: #1e293b;
+            border: 2px solid transparent;
+            border-radius: 12px;
+            padding: 8px 5px;
+            font-size: 1.8rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.15);
+            position: relative;
+            color: #fff;
+        }
+
+        .target-btn:hover:not(:disabled) {
+            background: #334155;
+            transform: translateY(-2px);
+        }
+
+        .target-btn.selected {
+            border-color: var(--accent);
+            background: rgba(241, 196, 15, 0.1);
+            box-shadow: 0 0 15px rgba(241, 196, 15, 0.3);
+            transform: scale(1.05);
+        }
+
+        .target-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .mult-tag {
+            font-size: 0.72rem;
+            font-weight: 800;
+            background: rgba(255, 255, 255, 0.12);
+            padding: 1px 6px;
+            border-radius: 6px;
+            margin-top: 4px;
+            color: #cbd5e1;
+        }
+
+        .target-btn.selected .mult-tag {
+            background: var(--accent);
+            color: #0f172a;
+        }
+
+        /* বেট অ্যামাউন্ট ইনপুট ও বাটন */
+        .bet-input-box {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .bet-input {
+            width: 100%;
+            background: #0f172a;
+            border: 1px solid var(--border-color);
+            padding: 12px 15px;
+            font-size: 1.2rem;
+            color: #fff;
+            border-radius: 10px;
+            outline: none;
+            font-weight: 600;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
+            transition: border-color 0.2s;
+        }
+
+        .bet-input:focus {
+            border-color: #475569;
+        }
+
+        .bet-input:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .bet-meta-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: #94a3b8;
+            padding: 2px 5px;
+        }
+
+        .total-bet-highlight {
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        .quick-bet-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .quick-btn {
+            background: #1e293b;
+            border: 1px solid var(--border-color);
+            color: #cbd5e1;
+            border-radius: 8px;
+            padding: 8px 5px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .quick-btn:hover:not(:disabled) {
+            background: #334155;
+            color: #fff;
+        }
+
+        .quick-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* স্ট্যাটাস বা মেসেজ বক্স */
+        .status-box {
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px dashed var(--border-color);
+            padding: 12px;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: 600;
+            min-height: 24px;
+            color: #94a3b8;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .status-success {
+            color: #10b981;
+            background: rgba(16, 185, 129, 0.1);
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        .status-error {
+            color: #ef4444;
+            background: rgba(239, 68, 68, 0.1);
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+
+        /* স্পিন বাটন */
+        .spin-btn {
+            width: 100%;
+            padding: 16px;
+            font-size: 1.15rem;
+            font-weight: bold;
+            color: white;
+            background: linear-gradient(135deg, var(--primary), #e84118);
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(232, 65, 24, 0.35);
+            transition: all 0.3s ease;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .spin-btn:hover:not(:disabled) {
+            background: linear-gradient(135deg, #e84118, var(--primary));
+            box-shadow: 0 8px 25px rgba(232, 65, 24, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .spin-btn:active:not(:disabled) {
+            transform: translateY(1px);
+            box-shadow: 0 4px 10px rgba(232, 65, 24, 0.3);
+        }
+
+        .spin-btn:disabled {
+            background: #475569;
+            color: #94a3b8;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        .pointer-events-none {
+            pointer-events: none;
+        }
+
+        /* রেজাল্ট ওভারলে পপ-আপ স্টাইল (২ সেকেন্ডের পপ-আপ) */
+        .result-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .result-overlay.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            padding: 30px 40px;
+            border-radius: 24px;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transform: scale(0.8);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            max-width: 90%;
+            width: 380px;
+        }
+
+        .result-overlay.show .result-card {
+            transform: scale(1);
+        }
+
+        .result-emoji {
+            font-size: 4.5rem;
+            margin-bottom: 15px;
+            animation: popEmoji 0.5s ease-out;
+        }
+
+        .result-title {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .result-title.win {
+            color: #10b981;
+            text-shadow: 0 0 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .result-title.lose {
+            color: #ef4444;
+            text-shadow: 0 0 15px rgba(239, 68, 68, 0.3);
+        }
+
+        .result-text {
+            font-size: 1.15rem;
+            color: #e2e8f0;
+            font-weight: 500;
+            line-height: 1.5;
+        }
+
+        @keyframes popEmoji {
+            0% { transform: scale(0); rotate: -45deg; }
+            70% { transform: scale(1.2); rotate: 10deg; }
+            100% { transform: scale(1); rotate: 0deg; }
+        }
+
+        /* রেসপনসিভ মিডিয়া কুয়েরি */
+        @media (max-width: 820px) {
+            .game-wrapper {
+                flex-direction: column;
+                padding: 20px;
+                gap: 25px;
+            }
+            .spinner-section {
+                margin-bottom: 10px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .premium-balance-hud {
+                min-width: 260px;
+                padding: 10px 25px;
+            }
+            .hud-amount {
+                font-size: 1.8rem;
+            }
+            .speaker-container {
+                width: 260px;
+                height: 260px;
+                border: 8px solid #1e293b;
+            }
+            .item {
+                width: 50px;
+                height: 50px;
+                font-size: 28px;
+                line-height: 50px;
+                margin-top: -25px;
+                margin-left: -25px;
+            }
+            .item:nth-child(1) { 
+                transform: rotate(-75deg) translate(85px) rotate(75deg); 
+                font-size: 28px; 
+            }
+            .item:nth-child(2) { transform: rotate(-5deg) translate(85px) rotate(5deg); }
+            .item:nth-child(3) { transform: rotate(105deg) translate(85px) rotate(-105deg); }
+            .item:nth-child(4) { transform: rotate(215deg) translate(85px) rotate(-215deg); }
+            .center-cap {
+                width: 55px;
+                height: 55px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- হেডার এরিয়া ও ব্যাক বাটন -->
+    <div class="game-header">
+        <button class="back-btn" onclick="window.location.href='index.html'">
+            <span>⬅</span> লবিতে ফিরুন
+        </button>
+    </div>
+
+    <!-- ওপরের প্রিমিয়াম ব্যালেন্স ইন্ডিকেটর (HUD) -->
+    <div class="premium-balance-hud">
+        <div class="hud-title">মোট ব্যালেন্স</div>
+        <div class="hud-amount">
+            <span class="hud-icon"></span>
+            <span>৳<span id="balance-display">0.00</span></span>
+        </div>
+    </div>
+
+    <div class="game-wrapper">
+        <!-- স্পিনার বাম পাশ -->
+        <div class="spinner-section">
+            <div class="spinner-outer-box">
+                <div class="pointer" id="pointer"></div>
+                <div class="speaker-container">
+                    <div class="wheel" id="spinWheel">
+                        <div class="item">7</div>
+                        <div class="item">🍎</div>
+                        <div class="item">🍌</div>
+                        <div class="item">🍇</div>
+                    </div>
+                    <div class="center-cap"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- বেটিং কন্ট্রোল প্যানেল ডান পাশ -->
+        <div class="betting-section">
+            <!-- প্রতীক সিলেকশন -->
+            <div>
+                <div class="section-title">প্রতীক নির্বাচন করুন (একাধিক নির্বাচন করা সম্ভব):</div>
+                <div class="target-grid">
+                    <button class="target-btn selected" data-symbol="7" id="btn-7" onclick="toggleSymbol('7')">
+                        7 <span class="mult-tag pointer-events-none">১০x</span>
+                    </button>
+                    <button class="target-btn" data-symbol="🍎" id="btn-apple" onclick="toggleSymbol('🍎')">
+                        🍎 <span class="mult-tag pointer-events-none">২x</span>
+                    </button>
+                    <button class="target-btn" data-symbol="🍌" id="btn-banana" onclick="toggleSymbol('🍌')">
+                        🍌 <span class="mult-tag pointer-events-none">২x</span>
+                    </button>
+                    <button class="target-btn" data-symbol="🍇" id="btn-grape" onclick="toggleSymbol('🍇')">
+                        🍇 <span class="mult-tag pointer-events-none">২x</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- বাজির পরিমাণ ইনপুট -->
+            <div>
+                <div class="section-title">বাজির পরিমাণ (প্রতিটি প্রতীকের জন্য):</div>
+                <div class="bet-input-box">
+                    <input type="number" id="bet-amount" class="bet-input" value="10" min="10" step="5" oninput="updateBetDetails()">
+                    <div class="bet-meta-info">
+                        <span>প্রতিটি প্রতীকে: ৳<span id="single-bet-display">10</span></span>
+                        <span>সর্বমোট বাজি: <span class="total-bet-highlight">৳<span id="total-bet-display">10</span></span></span>
+                    </div>
+                </div>
+                <div class="quick-bet-container" style="margin-top: 8px;">
+                    <button class="quick-btn" id="qb-10" onclick="setQuickBet(10)">৳১০</button>
+                    <button class="quick-btn" id="qb-50" onclick="setQuickBet(50)">৳৫০</button>
+                    <button class="quick-btn" id="qb-100" onclick="setQuickBet(100)">৳১০০</button>
+                    <button class="quick-btn" id="qb-double" onclick="doubleBet()">২ গুণ</button>
+                </div>
+            </div>
+
+            <!-- স্ট্যাটাস মেসেজ বক্স -->
+            <div class="status-box" id="status-msg">
+                প্রতীক ও বাজি নির্ধারণ করে স্পিন করুন!
+            </div>
+
+            <!-- অ্যাকশন বাটন -->
+            <button class="spin-btn" id="spinBtn" onclick="startSpin()">স্পিন শুরু করুন</button>
+        </div>
+    </div>
+
+    <!-- উইন/লস নোটিফিকেশন ওভারলে (২ সেকেন্ডের পপ-আপ) -->
+    <div class="result-overlay" id="resultOverlay">
+        <div class="result-card" id="resultCard">
+            <div class="result-emoji" id="resultEmoji">🎉</div>
+            <div class="result-title" id="resultTitle">অভিনন্দন!</div>
+            <div class="result-text" id="resultText">আপনি জিতেছেন!</div>
+        </div>
+    </div>
+
+    <!-- ফায়ারবেস রিয়েল-টাইম ডাটা সিংক্রোনাইজেশন -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+        import { getDatabase, ref, onValue, update } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDQCLTsR2X1b3CKrWXA7YaHB06141BEGvk",
+            authDomain: "earnmaster-bd-3a690.firebaseapp.com",
+            databaseURL: "https://earnmaster-bd-3a690-default-rtdb.firebaseio.com",
+            projectId: "earnmaster-bd-3a690",
+            storageBucket: "earnmaster-bd-3a690.firebasestorage.app",
+            messagingSenderId: "317769664780",
+            appId: "1:317769664780:web:254096c8224fa99ee5e129"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        let userId = null;
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                userId = user.uid;
+                listenToUserBalance(user.uid);
+            } else {
+                window.location.href = "index.html";
+            }
+        });
+
+        function listenToUserBalance(uid) {
+            onValue(ref(db, `users/${uid}`), (snapshot) => {
+                const data = snapshot.val();
+                if (data) {
+                    playerBalance = data.balance || 0;
+                    document.getElementById('balance-display').textContent = playerBalance.toFixed(2);
+                    updateBetDetails();
+                }
+            });
+        }
+
+        window.updateFirebaseBalance = async (newBalance) => {
+            if (userId) {
+                try {
+                    await update(ref(db, `users/${userId}`), { balance: newBalance });
+                } catch (error) {
+                    console.error("Balance update failed:", error);
+                }
+            } else {
+                playerBalance = newBalance;
+                document.getElementById('balance-display').textContent = playerBalance.toFixed(2);
+            }
+        };
+    </script>
+
+    <script>
+        let currentAngle = 0;
+        let playerBalance = 0; 
+        let selectedSymbols = ["7"]; // ডিফল্ট সিলেক্টেড প্রতীক
+
+        const wheel = document.getElementById('spinWheel');
+        const pointer = document.getElementById('pointer');
+        const spinBtn = document.getElementById('spinBtn');
+        const balanceDisplay = document.getElementById('balance-display');
+        const betInput = document.getElementById('bet-amount');
+        const statusMsg = document.getElementById('status-msg');
+        const singleBetDisplay = document.getElementById('single-bet-display');
+        const totalBetDisplay = document.getElementById('total-bet-display');
+
+        // পপ-আপ উপাদানসমূহ
+        const resultOverlay = document.getElementById('resultOverlay');
+        const resultEmoji = document.getElementById('resultEmoji');
+        const resultTitle = document.getElementById('resultTitle');
+        const resultText = document.getElementById('resultText');
+
+        // অডিও কন্টেক্সট সেটআপ
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        // সাধারণ টিক শব্দ
+        function playTickSound() {
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle'; 
+            osc.frequency.setValueAtTime(160, audioCtx.currentTime); 
+            gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.04); 
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.04);
+        }
+
+        // জয়ী হওয়ার সাউন্ড
+        function playWinSound() {
+            const notes = [261.63, 329.63, 392.00, 523.25];
+            notes.forEach((freq, index) => {
+                setTimeout(() => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.3);
+                }, index * 120);
+            });
+        }
+
+        // হেরে যাওয়ার সাউন্ড
+        function playLoseSound() {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(80, audioCtx.currentTime + 0.6);
+            gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.6);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.6);
+        }
+
+        // চমৎকার পপ-আপ প্রদর্শন করার ফাংশন
+        function triggerResultPopup(isWin, winningSymbol, rewardAmount) {
+            if (isWin) {
+                resultEmoji.textContent = "🎉";
+                resultTitle.textContent = "অভিনন্দন!";
+                resultTitle.className = "result-title win";
+                const multiplier = (winningSymbol === "7") ? 10 : 2;
+                resultText.innerHTML = `স্পিনে এসেছে <strong>"${winningSymbol}"</strong>!<br>আপনি ${multiplier} গুণ রিটার্ন পেয়ে জিতেছেছেন <strong>৳${rewardAmount}</strong>!`;
+            } else {
+                resultEmoji.textContent = "😔";
+                resultTitle.textContent = "দুঃখিত!";
+                resultTitle.className = "result-title lose";
+                resultText.innerHTML = `স্পিনে এসেছে <strong>"${winningSymbol}"</strong>।<br>আপনার ভাগ্যটি এইবার সহায় ছিল না। আবার চেষ্টা করুন!`;
+            }
+
+            // পপ-আপ প্রদর্শন
+            resultOverlay.classList.add('show');
+
+            // ঠিক ২ সেকেন্ড পর পপ-আপ বন্ধ হয়ে যাবে
+            setTimeout(() => {
+                resultOverlay.classList.remove('show');
+            }, 2000);
+        }
+
+        // প্রতীক টগল করার ফাংশন
+        function toggleSymbol(symbol) {
+            const index = selectedSymbols.indexOf(symbol);
+            if (index > -1) {
+                if (selectedSymbols.length > 1) {
+                    selectedSymbols.splice(index, 1);
+                } else {
+                    updateStatusMsg("কমপক্ষে একটি প্রতীক অবশ্যই নির্বাচিত রাখতে হবে!", "error");
+                    return;
+                }
+            } else {
+                selectedSymbols.push(symbol);
+            }
+            
+            document.querySelectorAll('.target-btn').forEach(btn => {
+                const btnSym = btn.getAttribute('data-symbol');
+                if (selectedSymbols.includes(btnSym)) {
+                    btn.classList.add('selected');
+                } else {
+                    btn.classList.remove('selected');
+                }
+            });
+
+            updateBetDetails();
+            updateStatusMsg(`নির্বাচিত প্রতীকসমূহ: ${selectedSymbols.join(', ')}`, "");
+        }
+
+        // বাজির পরিমাণ রিয়েল-টাইমে আপডেট করা
+        function updateBetDetails() {
+            let singleBet = parseInt(betInput.value) || 0;
+            if (singleBet < 0) singleBet = 0;
+            
+            const totalBet = singleBet * selectedSymbols.length;
+            singleBetDisplay.textContent = singleBet;
+            totalBetDisplay.textContent = totalBet;
+        }
+
+        function setQuickBet(amount) {
+            betInput.value = amount;
+            updateBetDetails();
+        }
+
+        function doubleBet() {
+            let currentBet = parseInt(betInput.value) || 0;
+            betInput.value = currentBet * 2;
+            updateBetDetails();
+        }
+
+        function updateStatusMsg(text, type) {
+            statusMsg.textContent = text;
+            statusMsg.className = "status-box";
+            if(type === "success") {
+                statusMsg.classList.add('status-success');
+            } else if(type === "error") {
+                statusMsg.classList.add('status-error');
+            }
+        }
+
+        // কাঁটার টিক শব্দ ও ঘূর্ণন গণনার সঠিক মানসমূহ
+        function countCrossings(angle1, angle2) {
+            const bPoints = [0, 110, 220, 330]; 
+            let count = 0;
+            const startCycle = Math.floor(angle1 / 360);
+            const endCycle = Math.floor(angle2 / 360);
+            
+            for (let cycle = startCycle; cycle <= endCycle; cycle++) {
+                for (let b of bPoints) {
+                    const absoluteB = cycle * 360 + b;
+                    if (absoluteB > angle1 && absoluteB <= angle2) {
+                        count++;
+                    }
+                }
+            }
+            return count;
+        }
+
+        // স্পিন শুরু করার ফাংশন
+        function startSpin() {
+            const singleBetAmount = parseInt(betInput.value);
+            const totalBetAmount = singleBetAmount * selectedSymbols.length;
+
+            if (isNaN(singleBetAmount) || singleBetAmount < 10) {
+                updateStatusMsg("দুঃখিত! সর্বনিম্ন বাজির পরিমাণ ১০ টাকা।", "error");
+                return;
+            }
+            if (totalBetAmount > playerBalance) {
+                updateStatusMsg("আপনার পর্যাপ্ত ব্যালেন্স নেই!", "error");
+                return;
+            }
+
+            // বাটন ও ইনপুট নিষ্ক্রিয় করা
+            playerBalance -= totalBetAmount;
+            if (window.updateFirebaseBalance) {
+                window.updateFirebaseBalance(playerBalance);
+            } else {
+                balanceDisplay.textContent = playerBalance.toFixed(2);
+            }
+            
+            spinBtn.disabled = true;
+            betInput.disabled = true;
+            document.querySelectorAll('.target-btn').forEach(btn => btn.disabled = true);
+            document.querySelectorAll('.quick-btn').forEach(btn => btn.disabled = true);
+            updateStatusMsg("চাকা ঘুরছে... আপনার ভাগ্যের অপেক্ষায়!", "");
+
+            const items = ["7", "🍎", "🍌", "🍇"];
+            
+            // চাকার আকৃতি অনুযায়ী সঠিক সম্ভাব্যতার হিসাব
+            const rand = Math.floor(Math.random() * 360);
+            let winningIndex = 0;
+            if (rand < 30) {
+                winningIndex = 0; // "7" (০ থেকে ৩০ ডিগ্রী)
+            } else if (rand < 140) {
+                winningIndex = 1; // "🍎" (৩০ থেকে ১৪০ ডিগ্রী)
+            } else if (rand < 250) {
+                winningIndex = 2; // "🍌" (১৪০ থেকে ২৫০ ডিগ্রী)
+            } else {
+                winningIndex = 3; // "🍇" (২৫০ থেকে ৩৬০ ডিগ্রী)
+            }
+            const winner = items[winningIndex];
+
+            // নির্দেশক ১২ টার কাঁটার ঠিক মাঝ বরাবর থামার জন্য নিখুঁত অ্যাঙ্গেল হিসাব
+            let targetBaseAngle = 0;
+            if (winningIndex === 0) targetBaseAngle = 345;      // "7" এর মিডপয়েন্ট ১৫ ডিগ্রী
+            else if (winningIndex === 1) targetBaseAngle = 275; // "🍎" এর মিডপয়েন্ট ৮৫ ডিগ্রী
+            else if (winningIndex === 2) targetBaseAngle = 165; // "🍌" এর মিডপয়েন্ট ১৯৫ ডিগ্রী
+            else if (winningIndex === 3) targetBaseAngle = 55;  // "🍇" এর মিডপয়েন্ট ৩০৫ ডিগ্রী
+
+            const extraRotations = 3600; // ১০ বার পূর্ণ ঘূর্ণন
+            const currentNormalized = currentAngle % 360;
+            let targetAngleOffset = targetBaseAngle - currentNormalized;
+            if (targetAngleOffset <= 0) {
+                targetAngleOffset += 360;
+            }
+
+            // স্লাইসের একদম মাঝে থামানোর জন্য নিরাপদ অফসেট
+            const randomDrift = (Math.random() * 12) - 6;
+            const finalSpinAmount = targetAngleOffset + extraRotations + randomDrift;
+            
+            const startAngle = currentAngle;
+            currentAngle += finalSpinAmount;
+            
+            wheel.style.transform = `rotate(${currentAngle}deg)`;
+
+            let lastTickAngle = startAngle;
+            const duration = 5500; 
+            const startTime = performance.now();
+
+            function checkTick(now) {
+                const elapsed = now - startTime;
+                if (elapsed < duration) {
+                    const t = elapsed / duration;
+                    const progress = 1 - Math.pow(1 - t, 3); // মসৃণ ইজিং ইফেক্ট
+                    const currentProgressAngle = startAngle + (finalSpinAmount * progress);
+                    
+                    const crossedCount = countCrossings(lastTickAngle, currentProgressAngle);
+                    if (crossedCount > 0) {
+                        playTickSound();
+                        pointer.style.transform = 'translateX(-50%) rotate(-18deg)';
+                        setTimeout(() => {
+                            pointer.style.transform = 'translateX(-50%) rotate(0deg)';
+                        }, 60);
+                    }
+                    
+                    lastTickAngle = currentProgressAngle;
+                    requestAnimationFrame(checkTick);
+                } else {
+                    // বাটন ও ইনপুট পুনরায় সক্রিয় করা
+                    spinBtn.disabled = false;
+                    betInput.disabled = false;
+                    document.querySelectorAll('.target-btn').forEach(btn => btn.disabled = false);
+                    document.querySelectorAll('.quick-btn').forEach(btn => btn.disabled = false);
+
+                    // ফলাফল ও রিটার্ন প্রদান
+                    if (selectedSymbols.includes(winner)) {
+                        const multiplier = (winner === "7") ? 10 : 2;
+                        const winReturn = singleBetAmount * multiplier;
+                        playerBalance += winReturn;
+                        if (window.updateFirebaseBalance) {
+                            window.updateFirebaseBalance(playerBalance);
+                        } else {
+                            balanceDisplay.textContent = playerBalance.toFixed(2);
+                        }
+                        updateStatusMsg(`অভিনন্দন! স্পিনে "${winner}" এসেছে। আপনি পেয়েছেন ৳${winReturn}!`, "success");
+                        playWinSound();
+                        triggerResultPopup(true, winner, winReturn);
+                    } else {
+                        if (window.updateFirebaseBalance) {
+                            window.updateFirebaseBalance(playerBalance);
+                        } else {
+                            balanceDisplay.textContent = playerBalance.toFixed(2);
+                        }
+                        updateStatusMsg(`দুঃখিত! স্পিনে এসেছে "${winner}"। আপনি হেরে গেছেন।`, "error");
+                        playLoseSound();
+                        triggerResultPopup(false, winner, 0);
+                    }
+                    updateBetDetails();
+                }
+            }
+            
+            requestAnimationFrame(checkTick);
+        }
+
+        // প্রাথমিক সেটআপ
+        updateBetDetails();
+    </script>
+
+</body>
+</html>

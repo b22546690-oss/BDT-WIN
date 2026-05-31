@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mega Wheel - Live Real-Time Multiplayer</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --bg-main: #060e1a; 
+            --bg-card: #0f1c30; 
+            --primary-gold: #ffd700;
+            --primary-cyan: #00e5ff;
+            --text-main: #ffffff;
+            --text-muted: #8b8d99;
+            --green: #2ecc71;
+            --red: #f44336;
+            --purple: #9c27b0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 500px;
+            padding-bottom: 40px;
+            position: relative;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: rgba(15, 28, 48, 0.95);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(0, 229, 255, 0.1);
+            width: 100%;
+        }
+
+        .back-btn, .sound-btn {
+            font-size: 18px;
+            cursor: pointer;
+            color: var(--primary-cyan);
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: rgba(0, 229, 255, 0.08);
+            border: 1px solid rgba(0, 229, 255, 0.15);
+            transition: 0.2s;
+        }
+
+        .back-btn:active, .sound-btn:active {
+            transform: scale(0.9);
+        }
+
+        .logo-center {
+            font-size: 1.6rem;
+            font-weight: 900;
+            letter-spacing: 1.5px;
+            color: var(--primary-gold);
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+        }
+
+        /* Balance Design */
+        .balance-row {
+            display: flex;
+            justify-content: center;
+            padding: 15px 15px 5px; 
+        }
+        .balance-box { 
+            background: linear-gradient(145deg, #13243d, #0b1524);
+            padding: 10px 24px; 
+            border-radius: 30px; 
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px; 
+            border: 1px solid rgba(255, 215, 0, 0.25); 
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.4);
+            min-width: 170px; 
+        }
+        .balance-box .fa-wallet { 
+            color: var(--primary-gold); 
+            font-size: 16px; 
+        }
+        .balance-amount-wrapper {
+            display: flex;
+            align-items: baseline;
+            gap: 3px;
+        }
+        .currency-sym {
+            color: var(--primary-gold); 
+            font-size: 14px; 
+            font-weight: bold;
+        }
+        .balance-amount {
+            font-weight: 900;
+            font-size: 20px; 
+            color: #ffffff; 
+        }
+
+        /* Stats Panel */
+        .stats-panel {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 15px;
+            margin: 15px;
+            border: 1px solid rgba(0, 229, 255, 0.1);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .timer-info {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+        }
+
+        .phase-indicator {
+            font-size: 12px;
+            color: var(--primary-cyan);
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 5px;
+        }
+
+        .timer-val {
+            font-size: 26px;
+            font-weight: 900;
+            color: #fff;
+            text-shadow: 0 0 10px rgba(0, 229, 255, 0.3);
+        }
+
+        /* Timer bar animation */
+        .timer-bar-container {
+            width: 100%;
+            height: 6px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 3px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .timer-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-cyan), var(--primary-gold));
+            width: 100%;
+            transition: width 0.1s linear;
+        }
+
+        /* Game Round History */
+        .history-row-container {
+            padding: 0 20px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .hist-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .hist-list {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            flex: 1;
+        }
+        .hist-list::-webkit-scrollbar { display: none; }
+
+        .hist-badge {
+            min-width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 900;
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.15);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+
+        /* Interactive Wheel & Robot Arena */
+        .wheel-stage {
+            position: relative;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 25px auto 15px;
+            height: 280px;
+        }
+
+        /* Robot Styling & Animations */
+        .robot-container {
+            position: absolute;
+            left: calc(50% - 195px);
+            bottom: 30px;
+            width: 100px;
+            height: 130px;
+            z-index: 10;
+            pointer-events: none;
+            transform-origin: bottom center;
+            animation: robotHover 3s ease-in-out infinite;
+            filter: drop-shadow(0 8px 15px rgba(0,0,0,0.5));
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes robotHover {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-8px) rotate(1deg); }
+        }
+
+        /* SVG Robot Inside Animation States */
+        .robot-svg .eye {
+            transition: all 0.3s ease;
+        }
+
+        /* Robot state modifiers via JS */
+        .robot-container.spinning {
+            animation: robotSpinPush 1.2s ease-in-out;
+        }
+        .robot-container.winning {
+            animation: robotCelebrate 0.6s ease-in-out infinite alternate;
+        }
+        .robot-container.losing {
+            animation: robotSad 1s ease-in-out;
+        }
+
+        @keyframes robotSpinPush {
+            0% { transform: translateY(0) rotate(0deg); }
+            20% { transform: translate(15px, -10px) rotate(-15deg); }
+            50% { transform: translate(45px, 15px) rotate(25deg); } /* Swipe gesture towards wheel */
+            100% { transform: translate(0) rotate(0); }
+        }
+
+        @keyframes robotCelebrate {
+            0% { transform: translateY(0) scaleY(1); }
+            100% { transform: translateY(-20px) scaleY(1.05); }
+        }
+
+        @keyframes robotSad {
+            0%, 100% { transform: rotate(0); }
+            30% { transform: rotate(-10deg) translateY(5px); }
+            70% { transform: rotate(10deg) translateY(5px); }
+        }
+
+        /* Wheel Area */
+        .wheel-outer-ring {
+            position: relative;
+            width: 260px;
+            height: 260px;
+            padding: 6px;
+            background: radial-gradient(circle, #19253d 40%, #060c18 100%);
+            border-radius: 50%;
+            box-shadow: 
+                0 0 35px rgba(0, 229, 255, 0.25),
+                0 15px 40px rgba(0, 0, 0, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 5;
+            border: 2px solid rgba(0, 229, 255, 0.15);
+        }
+
+        .pointer {
+            position: absolute;
+            top: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 24px;
+            height: 32px;
+            background: linear-gradient(135deg, #ff007f, #be123c);
+            clip-path: polygon(50% 100%, 0 0, 100% 0);
+            z-index: 20;
+            filter: drop-shadow(0 3px 6px rgba(0,0,0,0.6));
+            transform-origin: top center;
+            transition: transform 0.1s ease;
+        }
+
+        canvas {
+            display: block;
+            border-radius: 50%;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.1s cubic-bezier(0.1, 0.2, 0.1, 1);
+        }
+
+        /* Bet Dashboard */
+        .bet-dashboard {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 15px;
+            margin: 0 15px 15px;
+            border: 1px solid rgba(0, 229, 255, 0.1);
+        }
+
+        .section-title {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .bet-chips {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .chip-btn {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            color: #fff;
+            padding: 12px 0;
+            border-radius: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: inset 0 1px 3px rgba(255,255,255,0.05);
+        }
+
+        .chip-btn:active {
+            transform: scale(0.95);
+        }
+
+        .chip-btn.selected {
+            background: linear-gradient(135deg, var(--primary-gold), #e5a900);
+            color: #000;
+            border-color: var(--primary-gold);
+            box-shadow: 0 4px 10px rgba(255, 215, 0, 0.3);
+        }
+
+        .custom-bet-box {
+            display: flex;
+            gap: 10px;
+        }
+
+        .custom-bet-input {
+            flex: 1;
+            background: rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #fff;
+            padding: 12px 15px;
+            border-radius: 12px;
+            font-size: 14px;
+            outline: none;
+            font-weight: bold;
+            text-align: center;
+            transition: 0.2s;
+        }
+
+        .custom-bet-input:focus {
+            border-color: var(--primary-cyan);
+            box-shadow: 0 0 8px rgba(0, 229, 255, 0.2);
+        }
+
+        /* Selection Options Grid */
+        .option-dashboard {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 15px;
+            margin: 0 15px 15px;
+            border: 1px solid rgba(0, 229, 255, 0.1);
+        }
+
+        .opt-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .opt-btn {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.06);
+            color: #fff;
+            padding: 14px 0;
+            border-radius: 14px;
+            cursor: pointer;
+            font-weight: 900;
+            font-size: 15px;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .opt-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Button Colors matched to Segments */
+        .btn-1 { border-color: #2196f3; color: #2196f3; }
+        .btn-2 { border-color: #2ecc71; color: #2ecc71; }
+        .btn-3 { border-color: #9c27b0; color: #9c27b0; }
+        .btn-4 { border-color: #e91e63; color: #e91e63; }
+        .btn-5 { border-color: #ff5722; color: #ff5722; }
+        .btn-10 { border-color: #ff9800; color: #ff9800; }
+        .btn-key { grid-column: span 2; border-color: var(--primary-gold); color: var(--primary-gold); }
+
+        /* Colored selected states */
+        .opt-btn.btn-1.selected { background: #2196f3; color: #fff; border-color: #2196f3; box-shadow: 0 0 15px rgba(33,150,243,0.4); }
+        .opt-btn.btn-2.selected { background: #2ecc71; color: #fff; border-color: #2ecc71; box-shadow: 0 0 15px rgba(46,204,113,0.4); }
+        .opt-btn.btn-3.selected { background: #9c27b0; color: #fff; border-color: #9c27b0; box-shadow: 0 0 15px rgba(156,39,176,0.4); }
+        .opt-btn.btn-4.selected { background: #e91e63; color: #fff; border-color: #e91e63; box-shadow: 0 0 15px rgba(233,30,99,0.4); }
+        .opt-btn.btn-5.selected { background: #ff5722; color: #fff; border-color: #ff5722; box-shadow: 0 0 15px rgba(255,87,34,0.4); }
+        .opt-btn.btn-10.selected { background: #ff9800; color: #fff; border-color: #ff9800; box-shadow: 0 0 15px rgba(255,152,0,0.4); }
+        .opt-btn.btn-key.selected { background: var(--primary-gold); color: #000; border-color: var(--primary-gold); box-shadow: 0 0 15px rgba(255,215,0,0.5); }
+
+        /* Modern Manual Action Button */
+        .action-container {
+            padding: 0 15px;
+            margin-bottom: 15px;
+        }
+        .bet-place-trigger {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary-cyan), #00b0ff);
+            border: none;
+            color: #050d1a;
+            padding: 15px 0;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 900;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 6px 20px rgba(0, 229, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.2s ease;
+        }
+        .bet-place-trigger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 229, 255, 0.45);
+        }
+        .bet-place-trigger:active {
+            transform: translateY(1px);
+        }
+        .bet-place-trigger:disabled {
+            background: #202d3d;
+            color: #4c5d73;
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* Output / Info Board */
+        .board-output {
+            margin: 0 15px 15px;
+            padding: 15px;
+            border-radius: 16px;
+            background: rgba(0,0,0,0.4);
+            text-align: center;
+            font-weight: bold;
+            border: 1px solid rgba(255,255,255,0.05);
+            min-height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        /* Live Activity feed */
+        .live-feed-card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 15px;
+            margin: 15px;
+            border: 1px solid rgba(255,215,0,0.05);
+        }
+
+        .feed-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 120px;
+            overflow-y: auto;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .feed-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.02);
+            padding-bottom: 4px;
+            animation: slideInFeed 0.3s ease;
+        }
+
+        @keyframes slideInFeed {
+            from { transform: translateY(-10px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* Toast System */
+        #toast-container { 
+            position: fixed; 
+            top: 50%; 
+            left: 50%; 
+            transform: translate(-50%, -50%); 
+            z-index: 99999; 
+            width: 85%; 
+            max-width: 350px; 
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            pointer-events: none; 
+        }
+        .toast { 
+            padding: 16px 20px; 
+            border-radius: 16px; 
+            font-size: 14px; 
+            font-weight: 700; 
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6); 
+            animation: popInCenter 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards, fadeOut 0.4s ease-out 2.6s forwards; 
+            opacity: 0;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .toast-success { background: linear-gradient(145deg, #2ecc71, #27ae60); }
+        .toast-error { background: linear-gradient(145deg, #e74c3c, #c0392b); }
+        .toast-info { background: linear-gradient(145deg, #3498db, #2980b9); }
+
+        @keyframes popInCenter { 
+            0% { transform: scale(0.5); opacity: 0; } 
+            100% { transform: scale(1); opacity: 1; } 
+        }
+        @keyframes fadeOut {
+            0% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0; transform: scale(0.9); }
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed !important;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="toast-container"></div>
+
+    <div class="game-container">
+        <!-- Top Navigation -->
+        <div class="top-bar">
+            <div class="back-btn" onclick="goBack()"><i class="fa-solid fa-arrow-left"></i></div>
+            <div class="logo-center">𝑹𝑮 𝑾𝑰𝑵</div>
+            <div class="sound-btn" id="soundToggleBtn" onclick="toggleSound()"><i class="fa-solid fa-volume-high"></i></div>
+        </div>
+
+        <!-- Balance display -->
+        <div class="balance-row">
+            <div class="balance-box">
+                <i class="fa-solid fa-wallet"></i> 
+                <div class="balance-amount-wrapper">
+                    <span class="currency-sym">৳</span>
+                    <span class="balance-amount" id="user-balance">0.00</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Synchronized Timer Stats Panel -->
+        <div class="stats-panel">
+            <div class="timer-info">
+                <div class="phase-indicator" id="gamePhase">Loading Match...</div>
+                <div class="timer-val" id="countdownTimer">00s</div>
+                <div class="timer-bar-container">
+                    <div class="timer-bar-fill" id="timerBar"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- History Badge List -->
+        <div class="history-row-container">
+            <span class="hist-label">History</span>
+            <div class="hist-list" id="historyBadges"></div>
+        </div>
+
+        <!-- Wheel Stage with Robot -->
+        <div class="wheel-stage">
+            <!-- Animated Custom Vector SVG Robot -->
+            <div class="robot-container" id="robotActor">
+                <svg class="robot-svg" viewBox="0 0 100 130" width="100" height="130">
+                    <!-- Hover Shadow/Flame -->
+                    <ellipse cx="50" cy="115" rx="14" ry="4" fill="var(--primary-cyan)" opacity="0.6">
+                        <animate attributeName="rx" values="14;18;14" dur="2s" repeatCount="indefinite" />
+                        <animate attributeName="opacity" values="0.6;0.3;0.6" dur="2s" repeatCount="indefinite" />
+                    </ellipse>
+                    <!-- Jet Engine Hover Flame Core -->
+                    <path d="M44,103 L50,118 L56,103 Z" fill="var(--primary-gold)">
+                        <animate attributeName="d" values="M44,103 L50,118 L56,103 Z; M45,103 L50,124 L55,103 Z; M44,103 L50,118 L56,103 Z" dur="0.15s" repeatCount="indefinite" />
+                    </path>
+
+                    <!-- Robot Left Arm (Support) -->
+                    <path class="robot-left-arm" d="M22,60 Q10,70 12,85" stroke="#162c4a" stroke-width="6" stroke-linecap="round" fill="none" />
+                    <circle cx="12" cy="85" r="4" fill="var(--primary-cyan)" />
+
+                    <!-- Robot Right Arm (The Spinning Arm) -->
+                    <g id="robotRightArmGroup" style="transform-origin: 78px 58px;">
+                        <path d="M78,58 Q95,68 85,92" stroke="#1c395e" stroke-width="6" stroke-linecap="round" fill="none" />
+                        <circle cx="85" cy="92" r="5" fill="var(--primary-gold)" />
+                    </g>
+
+                    <!-- Main Metal Chassis Body -->
+                    <rect x="26" y="50" width="48" height="48" rx="12" fill="#14243d" stroke="#00e5ff" stroke-width="3" />
+                    <rect x="34" y="58" width="32" height="32" rx="6" fill="#070e18" />
+                    <!-- Core Indicator Light -->
+                    <circle id="robotCore" cx="50" cy="74" r="7" fill="var(--primary-cyan)">
+                        <animate attributeName="opacity" values="1;0.4;1" dur="1.5s" repeatCount="indefinite" />
+                    </circle>
+
+                    <!-- Neck connection -->
+                    <rect x="46" y="42" width="8" height="10" fill="#314561" />
+
+                    <!-- Robot Head -->
+                    <rect x="22" y="16" width="56" height="32" rx="12" fill="#14243d" stroke="#00e5ff" stroke-width="3" />
+                    <!-- Futuristic Glass Screen -->
+                    <rect x="28" y="21" width="44" height="22" rx="6" fill="#070e18" />
+                    
+                    <!-- Cyber Eyes -->
+                    <g id="robotEyes">
+                        <ellipse id="eyeL" cx="40" cy="32" rx="4" ry="4" fill="var(--primary-cyan)" />
+                        <ellipse id="eyeR" cx="60" cy="32" rx="4" ry="4" fill="var(--primary-cyan)" />
+                    </g>
+
+                    <!-- Interactive Antenna -->
+                    <line x1="50" y1="16" x2="50" y2="6" stroke="#314561" stroke-width="3" />
+                    <circle id="antennaLight" cx="50" cy="4" r="4" fill="var(--primary-gold)">
+                        <animate attributeName="opacity" values="1;0.3;1" dur="0.8s" repeatCount="indefinite" />
+                    </circle>
+                </svg>
+            </div>
+
+            <!-- Vector Wheel Frame -->
+            <div class="wheel-outer-ring" id="wheelOuter">
+                <div class="pointer" id="wheelPointer"></div>
+                <canvas id="wheelCanvas"></canvas>
+            </div>
+        </div>
+
+        <!-- Selection Options Grid -->
+        <div class="option-dashboard">
+            <div class="section-title"><i class="fa-solid fa-crosshairs" style="color: var(--primary-cyan);"></i> Select Target Segment</div>
+            <div class="opt-grid">
+                <button class="opt-btn btn-1 selected" id="opt-default" onclick="selectOption(this, '1')">1</button>
+                <button class="opt-btn btn-2" onclick="selectOption(this, '2')">2</button>
+                <button class="opt-btn btn-3" onclick="selectOption(this, '3')">3</button>
+                <button class="opt-btn btn-4" onclick="selectOption(this, '4')">4</button>
+                <button class="opt-btn btn-5" onclick="selectOption(this, '5')">5</button>
+                <button class="opt-btn btn-10" onclick="selectOption(this, '10')">10</button>
+                <button class="opt-btn btn-key" onclick="selectOption(this, '🔑')">🔑 Key</button>
+            </div>
+        </div>
+
+        <!-- Chip selection dashboard -->
+        <div class="bet-dashboard">
+            <div class="section-title"><i class="fa-solid fa-coins" style="color: var(--primary-gold);"></i> Bet Value (৳)</div>
+            <div class="bet-chips">
+                <button class="chip-btn selected" id="chip-default" onclick="selectChip(this, 10)">10</button>
+                <button class="chip-btn" onclick="selectChip(this, 50)">50</button>
+                <button class="chip-btn" onclick="selectChip(this, 100)">100</button>
+                <button class="chip-btn" onclick="selectChip(this, 500)">500</button>
+            </div>
+            <div class="custom-bet-box">
+                <input type="number" id="customInput" class="custom-bet-input" placeholder="Custom Bet size" min="1" oninput="handleCustomInput(this)">
+            </div>
+        </div>
+
+        <!-- Central Call-To-Action Bet placement -->
+        <div class="action-container">
+            <button class="bet-place-trigger" id="placeBetBtn" onclick="processManualBetPlacement()">
+                <i class="fa-solid fa-dice"></i> Place Bet
+            </button>
+        </div>
+
+        <!-- Payout Feedback Message -->
+        <div class="board-output" id="gameStatusOutput" style="color: var(--text-muted);">
+            Connecting to global round...
+        </div>
+
+        <!-- Live active user activities -->
+        <div class="live-feed-card">
+            <div class="section-title"><i class="fa-solid fa-users" style="color: var(--primary-cyan);"></i> Live Player Bets</div>
+            <div class="feed-list" id="feedList">
+                <div class="feed-item"><span>UID: D48B*** placed ৳100 on Option 2</span><span style="color: var(--green);">Active</span></div>
+                <div class="feed-item"><span>UID: R9A1*** placed ৳50 on Option 1</span><span style="color: var(--green);">Active</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================
+         FIREBASE JAVASCRIPT GAME CLIENT
+    ========================================= -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+        import { getDatabase, ref, set, get, onValue, update, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDQCLTsR2X1b3CKrWXA7YaHB06141BEGvk",
+            authDomain: "earnmaster-bd-3a690.firebaseapp.com",
+            databaseURL: "https://earnmaster-bd-3a690-default-rtdb.firebaseio.com",
+            projectId: "earnmaster-bd-3a690",
+            storageBucket: "earnmaster-bd-3a690.firebasestorage.app",
+            messagingSenderId: "317769664780",
+            appId: "1:317769664780:web:254096c8224fa99ee5e129"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        const items = [
+            "1", "2", "1", "3", "1", "4", "1", "5", "1", "10", 
+            "1", "2", "1", "3", "1", "4", "1", "5", "1", "🔑",
+            "1", "2", "1", "3", "1", "4", "1", "5", "1", "10",
+            "1", "2", "1", "3", "1", "4", "1", "5", "1", "🔑"
+        ];
+        
+        const multipliers = {
+            "1": 1.5, "2": 2.5, "3": 3.5, "4": 4.5, "5": 5.5, "10": 10.0, "🔑": 25.0
+        };
+
+        const segmentColors = {
+            "🔑": "#ffd700", "1": "#2196f3", "2": "#2ecc71", "3": "#9c27b0",
+            "4": "#e91e63", "5": "#ff5722", "10": "#ff9800"
+        };
+
+        const numSegments = items.length;
+        const segAngle = 360 / numSegments;
+
+        // Sound Engine Control
+        let isMuted = false;
+        const AudioEngine = {
+            ctx: null,
+            init() {
+                if(!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                if(this.ctx.state === 'suspended') this.ctx.resume();
+            },
+            tick() {
+                if(isMuted) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.connect(gain); gain.connect(this.ctx.destination);
+                osc.frequency.setValueAtTime(550, now);
+                osc.frequency.exponentialRampToValueAtTime(120, now + 0.04);
+                gain.gain.setValueAtTime(0.04, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+                osc.start(now); osc.stop(now + 0.04);
+            },
+            win() {
+                if(isMuted) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const scale = [523, 659, 783, 1046];
+                scale.forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.connect(gain); gain.connect(this.ctx.destination);
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+                    gain.gain.setValueAtTime(0.08, now + idx * 0.08);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.3);
+                    osc.start(now + idx * 0.08); osc.stop(now + idx * 0.08 + 0.32);
+                });
+            },
+            lose() {
+                if(isMuted) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.connect(gain); gain.connect(this.ctx.destination);
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(180, now);
+                osc.frequency.linearRampToValueAtTime(90, now + 0.35);
+                gain.gain.setValueAtTime(0.05, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+                osc.start(now); osc.stop(now + 0.4);
+            }
+        };
+
+        const canvas = document.getElementById('wheelCanvas');
+        const ctx = canvas.getContext('2d');
+        const countdownTimer = document.getElementById('countdownTimer');
+        const gamePhase = document.getElementById('gamePhase');
+        const timerBar = document.getElementById('timerBar');
+        const gameStatusOutput = document.getElementById('gameStatusOutput');
+        const historyBadges = document.getElementById('historyBadges');
+        const feedList = document.getElementById('feedList');
+        const placeBetBtn = document.getElementById('placeBetBtn');
+        const robotActor = document.getElementById('robotActor');
+
+        let uid = null;
+        let balance = 0;
+        let currentBetValue = 10;
+        let selectedOptionValue = "1";
+        let localState = "idle"; 
+        let currentSyncedRoundId = 0;
+        let isBetPlacedThisRound = false;
+
+        let serverTimeOffset = 0;
+        const offsetRef = ref(db, ".info/serverTimeOffset");
+        onValue(offsetRef, snap => {
+            serverTimeOffset = snap.val() || 0;
+        });
+
+        // 35-Second Clock Setup
+        const ROUND_DURATION = 35000;
+        const BETTING_PHASE_DURATION = 15000; 
+        const SPIN_PHASE_DURATION = 7000;    
+
+        function seededRandom(seed) {
+            const x = Math.sin(seed) * 10000;
+            return x - Math.floor(x);
+        }
+
+        function getDeterministicWinningIndex(roundId) {
+            const rand = seededRandom(roundId * 9876543);
+            return Math.floor(rand * numSegments);
+        }
+
+        // High-DPI Resolution Canvas Setup
+        function initCanvas() {
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = 248 * dpr;
+            canvas.height = 248 * dpr;
+            canvas.style.width = "248px";
+            canvas.style.height = "248px";
+            ctx.scale(dpr, dpr);
+        }
+
+        function drawWheel() {
+            const size = 248;
+            const center = size / 2;
+            ctx.clearRect(0, 0, size, size);
+
+            for (let i = 0; i < numSegments; i++) {
+                const angleRadStart = (i * segAngle * Math.PI) / 180;
+                const angleRadEnd = ((i + 1) * segAngle * Math.PI) / 180;
+
+                ctx.beginPath();
+                ctx.fillStyle = segmentColors[items[i]] || '#ffffff';
+                ctx.moveTo(center, center);
+                ctx.arc(center, center, center - 4, angleRadStart, angleRadEnd);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.strokeStyle = "rgba(0, 0, 0, 0.15)";
+                ctx.lineWidth = 1;
+                ctx.stroke();
+
+                ctx.save();
+                ctx.translate(center, center);
+                ctx.rotate(angleRadStart + (segAngle * Math.PI / 360));
+                
+                ctx.fillStyle = (items[i] === "🔑") ? "#000000" : "#ffffff";
+                ctx.font = "900 11px 'Poppins', sans-serif";
+                ctx.textAlign = "right";
+                ctx.textBaseline = "middle";
+                ctx.fillText(items[i], center - 14, 0);
+                ctx.restore();
+            }
+
+            // Outer golden ring trim
+            ctx.beginPath();
+            ctx.strokeStyle = "rgba(255, 215, 0, 0.6)";
+            ctx.lineWidth = 2;
+            ctx.arc(center, center, center - 3, 0, 2 * Math.PI);
+            ctx.stroke();
+
+            // Center cap
+            ctx.beginPath();
+            ctx.fillStyle = "#ffffff";
+            ctx.arc(center, center, 15, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.strokeStyle = "#091629";
+            ctx.lineWidth = 4;
+            ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.strokeStyle = "var(--primary-gold)";
+            ctx.lineWidth = 1.5;
+            ctx.arc(center, center, 8, 0, 2 * Math.PI);
+            ctx.stroke();
+        }
+
+        // Global Actions
+        window.showToast = (msg) => {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            let typeClass = 'toast-info';
+            let icon = '<i class="fa-solid fa-circle-info"></i>';
+            let msgLower = msg.toLowerCase();
+
+            if(msgLower.includes('success') || msgLower.includes('won') || msgLower.includes('winnings') || msgLower.includes('placed')) {
+                typeClass = 'toast-success';
+                icon = '<i class="fa-solid fa-circle-check"></i>';
+            } else if(msgLower.includes('insufficient') || msgLower.includes('fail') || msgLower.includes('lost') || msgLower.includes('error')) {
+                typeClass = 'toast-error';
+                icon = '<i class="fa-solid fa-circle-xmark"></i>';
+            }
+
+            toast.className = `toast ${typeClass}`;
+            toast.innerHTML = `${icon} <span>${msg}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 2500);
+        };
+
+        window.goBack = () => {
+            window.location.href = 'index.html';
+        };
+
+        window.toggleSound = () => {
+            isMuted = !isMuted;
+            const btn = document.getElementById('soundToggleBtn');
+            btn.innerHTML = isMuted ? '<i class="fa-solid fa-volume-xmark"></i>' : '<i class="fa-solid fa-volume-high"></i>';
+        };
+
+        window.selectChip = (btn, val) => {
+            AudioEngine.init();
+            document.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('selected'));
+            document.getElementById('customInput').value = "";
+            btn.classList.add('selected');
+            currentBetValue = val;
+        };
+
+        window.handleCustomInput = (input) => {
+            document.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('selected'));
+            let val = parseInt(input.value);
+            currentBetValue = (isNaN(val) || val <= 0) ? 1 : val;
+        };
+
+        window.selectOption = (btn, val) => {
+            if(localState !== "betting") return;
+            AudioEngine.init();
+            document.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            selectedOptionValue = val;
+        };
+
+        // Manual Betting Triggers
+        window.processManualBetPlacement = () => {
+            if (localState !== "betting") {
+                showToast("Betting window is currently closed.");
+                return;
+            }
+            if (isBetPlacedThisRound) {
+                showToast("Your bet is already locked!");
+                return;
+            }
+            commitNetworkBet();
+        };
+
+        function lockControls(lock) {
+            document.querySelectorAll('.opt-btn, .chip-btn, .custom-bet-input').forEach(el => {
+                el.disabled = lock;
+            });
+            placeBetBtn.disabled = lock || isBetPlacedThisRound;
+        }
+
+        // Robot Visual Feedback State Adjuster
+        function updateRobotEmotion(state) {
+            robotActor.className = `robot-container ${state}`;
+            const eyeL = document.getElementById('eyeL');
+            const eyeR = document.getElementById('eyeR');
+            const core = document.getElementById('robotCore');
+            const antenna = document.getElementById('antennaLight');
+
+            if (state === "spinning") {
+                eyeL.setAttribute('fill', '#ffd700');
+                eyeR.setAttribute('fill', '#ffd700');
+                core.setAttribute('fill', '#ffd700');
+            } else if (state === "winning") {
+                eyeL.setAttribute('fill', '#2ecc71');
+                eyeR.setAttribute('fill', '#2ecc71');
+                core.setAttribute('fill', '#2ecc71');
+            } else if (state === "losing") {
+                eyeL.setAttribute('fill', '#f44336');
+                eyeR.setAttribute('fill', '#f44336');
+                core.setAttribute('fill', '#f44336');
+            } else {
+                // Default / Idle
+                eyeL.setAttribute('fill', 'var(--primary-cyan)');
+                eyeR.setAttribute('fill', 'var(--primary-cyan)');
+                core.setAttribute('fill', 'var(--primary-cyan)');
+            }
+        }
+
+        onAuthStateChanged(auth, user => {
+            if (user) {
+                uid = user.uid;
+                onValue(ref(db, `users/${uid}`), snap => {
+                    const data = snap.val();
+                    if(data) {
+                        balance = data.balance || 0;
+                        document.getElementById('user-balance').innerText = balance.toFixed(2);
+                    }
+                });
+                
+                initCanvas();
+                drawWheel();
+                
+                setInterval(gameClockLoop, 35);
+                setInterval(runFakePlayerSimulator, 3500);
+            } else {
+                window.location.href = 'index.html';
+            }
+        });
+
+        function buildHistoryLogs(currentRoundId) {
+            let logsHtml = "";
+            for (let i = 5; i > 0; i--) {
+                const targetId = currentRoundId - i;
+                if(targetId <= 0) continue;
+                const winIdx = getDeterministicWinningIndex(targetId);
+                const winItem = items[winIdx];
+                logsHtml += `<div class="hist-badge" style="background-color: ${segmentColors[winItem] || '#475569'};">${winItem}</div>`;
+            }
+            historyBadges.innerHTML = logsHtml;
+        }
+
+        let lastTickSegment = -1;
+        let pointerRotation = 0;
+        let hasSpinTriggeredRobotGesture = false;
+
+        function gameClockLoop() {
+            const T = Date.now() + serverTimeOffset;
+            const roundNumber = Math.floor(T / ROUND_DURATION);
+            const timeElapsedInRound = T % ROUND_DURATION;
+
+            if(currentSyncedRoundId !== roundNumber) {
+                currentSyncedRoundId = roundNumber;
+                isBetPlacedThisRound = false;
+                hasSpinTriggeredRobotGesture = false;
+                buildHistoryLogs(roundNumber);
+                updateRobotEmotion("idle");
+            }
+
+            // Phase 1: Betting Phase
+            if (timeElapsedInRound < BETTING_PHASE_DURATION) {
+                if(localState !== "betting") {
+                    localState = "betting";
+                    lockControls(false);
+                    gamePhase.innerText = "Betting Phase";
+                    gamePhase.style.color = "var(--primary-cyan)";
+                    gameStatusOutput.innerHTML = `<span style="color: var(--text-muted);">Pick your target and enter bet.</span>`;
+                    placeBetBtn.innerHTML = `<i class="fa-solid fa-dice"></i> Place Bet`;
+                    updateRobotEmotion("idle");
+                }
+
+                const secondsLeft = Math.ceil((BETTING_PHASE_DURATION - timeElapsedInRound) / 1000);
+                countdownTimer.innerText = `${secondsLeft}s`;
+                
+                const percentage = ((BETTING_PHASE_DURATION - timeElapsedInRound) / BETTING_PHASE_DURATION) * 100;
+                timerBar.style.width = `${percentage}%`;
+
+                // If user didn't place manual bet, attempt placement on last 1.5 seconds
+                if(!isBetPlacedThisRound && secondsLeft <= 1) {
+                    commitNetworkBet();
+                }
+            }
+            // Phase 2: Spin Phase
+            else if (timeElapsedInRound >= BETTING_PHASE_DURATION && timeElapsedInRound < (BETTING_PHASE_DURATION + SPIN_PHASE_DURATION)) {
+                if(localState !== "spinning") {
+                    localState = "spinning";
+                    lockControls(true);
+                    gamePhase.innerText = "No More Bets";
+                    gamePhase.style.color = "var(--red)";
+                    gameStatusOutput.innerText = "Spinning...";
+                    timerBar.style.width = "0%";
+                }
+
+                // Trigger robot physical spin animation once
+                if(!hasSpinTriggeredRobotGesture) {
+                    updateRobotEmotion("spinning");
+                    hasSpinTriggeredRobotGesture = true;
+                }
+
+                const spinTimePassed = timeElapsedInRound - BETTING_PHASE_DURATION;
+                const winningIndex = getDeterministicWinningIndex(roundNumber);
+                
+                const progress = spinTimePassed / SPIN_PHASE_DURATION;
+                const easedProgress = 1 - Math.pow(1 - progress, 4); // Quartic ease-out
+
+                const totalTurns = 7 * 360;
+                const targetCorrectedAngle = (270 - (winningIndex * segAngle) - (segAngle / 2) + 360) % 360;
+                const finalRotation = totalTurns + targetCorrectedAngle;
+                const currentAngle = finalRotation * easedProgress;
+
+                canvas.style.transform = `rotate(${currentAngle}deg)`;
+
+                // Tick Sound Mechanics
+                const currentAngleMod = currentAngle % 360;
+                const pointerRelAngle = (270 - currentAngleMod + 360) % 360;
+                const segmentUnderPointer = Math.floor(pointerRelAngle / segAngle) % numSegments;
+                
+                if (segmentUnderPointer !== lastTickSegment) {
+                    AudioEngine.tick();
+                    pointerRotation = -18;
+                    lastTickSegment = segmentUnderPointer;
+                }
+                pointerRotation *= 0.82;
+                document.getElementById('wheelPointer').style.transform = `translateX(-50%) rotate(${pointerRotation}deg)`;
+
+                const secondsLeft = Math.ceil(((BETTING_PHASE_DURATION + SPIN_PHASE_DURATION) - timeElapsedInRound) / 1000);
+                countdownTimer.innerText = `${secondsLeft}s`;
+            }
+            // Phase 3: Payout Phase
+            else {
+                if(localState !== "payout") {
+                    localState = "payout";
+                    lockControls(true);
+                    gamePhase.innerText = "Evaluating Results";
+                    gamePhase.style.color = "var(--primary-gold)";
+
+                    const winningIndex = getDeterministicWinningIndex(roundNumber);
+                    const winValue = items[winningIndex];
+                    
+                    canvas.style.transform = `rotate(${270 - (winningIndex * segAngle) - (segAngle / 2)}deg)`;
+                    
+                    evaluateSynchedBetsPayout(roundNumber, winValue);
+                }
+
+                const secondsLeft = Math.ceil((ROUND_DURATION - timeElapsedInRound) / 1000);
+                countdownTimer.innerText = `Next round in ${secondsLeft}s`;
+            }
+        }
+
+        async function commitNetworkBet() {
+            isBetPlacedThisRound = true;
+            placeBetBtn.disabled = true;
+            const currentBet = Math.floor(currentBetValue);
+            if(balance < currentBet) {
+                gameStatusOutput.innerHTML = `<span style="color: var(--red);">Lower balance than selected bet!</span>`;
+                isBetPlacedThisRound = false;
+                placeBetBtn.disabled = false;
+                return;
+            }
+
+            const betRecordRef = ref(db, `bets/${uid}/${currentSyncedRoundId}`);
+            const checkData = await get(betRecordRef);
+            if(checkData.exists()) return;
+
+            try {
+                await runTransaction(ref(db, `users/${uid}`), (userData) => {
+                    if (userData) {
+                        if ((userData.balance || 0) >= currentBet) {
+                            userData.balance -= currentBet;
+                        } else {
+                            throw new Error("Low Funds");
+                        }
+                    }
+                    return userData;
+                });
+
+                await set(betRecordRef, {
+                    roundId: currentSyncedRoundId.toString(),
+                    amount: currentBet,
+                    selection: selectedOptionValue,
+                    status: 'pending',
+                    timestamp: Date.now()
+                });
+
+                gameStatusOutput.innerHTML = `Placed <span style="color: var(--primary-gold);">৳${currentBet}</span> on <span style="color: var(--primary-cyan);">${selectedOptionValue}</span>`;
+                placeBetBtn.innerHTML = `<i class="fa-solid fa-circle-check"></i> Bet Locked`;
+                showToast("Bet successfully submitted!");
+            } catch (err) {
+                isBetPlacedThisRound = false;
+                placeBetBtn.disabled = false;
+                showToast("Insufficient Balance!");
+            }
+        }
+
+        async function evaluateSynchedBetsPayout(roundId, winValue) {
+            const betRecordRef = ref(db, `bets/${uid}/${roundId}`);
+            try {
+                const snap = await get(betRecordRef);
+                if(snap.exists() && snap.val().status === 'pending') {
+                    const betData = snap.val();
+                    const hasWon = (betData.selection === winValue);
+                    
+                    if (hasWon) {
+                        const rate = multipliers[winValue] || 1;
+                        const winAmt = Math.floor(betData.amount * rate);
+                        
+                        await update(betRecordRef, { status: 'won', winAmount: winAmt });
+                        
+                        await runTransaction(ref(db, `users/${uid}`), (userData) => {
+                            if (userData) {
+                                userData.balance = (userData.balance || 0) + winAmt;
+                            }
+                            return userData;
+                        });
+
+                        confetti({ particleCount: 120, spread: 70, origin: { y: 0.6 } });
+                        AudioEngine.win();
+                        updateRobotEmotion("winning");
+                        gameStatusOutput.innerHTML = `🎉 Won! Stopping: <span style="color: var(--green); font-size: 16px;">${winValue}</span>. Reward +৳${winAmt}`;
+                        showToast(`Winnings of ৳${winAmt} added!`);
+                    } else {
+                        await update(betRecordRef, { status: 'lost' });
+                        AudioEngine.lose();
+                        updateRobotEmotion("losing");
+                        gameStatusOutput.innerHTML = `❌ Stopped: <span style="color: var(--red); font-size: 16px;">${winValue}</span>. Lose -৳${betData.amount}`;
+                    }
+                } else {
+                    updateRobotEmotion("idle");
+                    gameStatusOutput.innerHTML = `Stopped on Segment <span style="color: var(--primary-gold); font-size: 16px;">${winValue}</span>`;
+                }
+            } catch(e) {
+                console.error(e);
+            }
+        }
+
+        // Fake live player activity simulator
+        function runFakePlayerSimulator() {
+            if(localState !== "betting") return;
+            const pseudoIds = ["A48F", "P91X", "T28D", "M44E", "B88Q", "L11W", "Z90N"];
+            const randId = pseudoIds[Math.floor(Math.random() * pseudoIds.length)];
+            const randAmt = [10, 20, 50, 100, 500][Math.floor(Math.random() * 5)];
+            const optionsList = ["1", "2", "3", "4", "5", "10", "🔑"];
+            const randOpt = optionsList[Math.floor(Math.random() * optionsList.length)];
+
+            const item = document.createElement('div');
+            item.className = 'feed-item';
+            item.innerHTML = `<span>UID: ${randId}*** placed ৳${randAmt} on Option ${randOpt}</span><span style="color: var(--primary-cyan);">Placed</span>`;
+            
+            feedList.insertBefore(item, feedList.firstChild);
+            if(feedList.children.length > 5) {
+                feedList.lastChild.remove();
+            }
+        }
+    </script>
+</body>
+</html>

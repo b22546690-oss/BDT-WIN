@@ -1,0 +1,2231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cosmos Crash - Space Edition</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Firebase Compatibility SDK Libraries (V10 Compat) -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+
+    <style>
+        :root {
+            --primary: #00e5ff;
+            --primary-glow: rgba(0, 229, 255, 0.4);
+            --success: #00e676;
+            --success-glow: rgba(0, 230, 118, 0.3);
+            --warning: #ff9100;
+            --warning-glow: rgba(255, 145, 0, 0.3);
+            --background: #030611;
+            --card-bg: #090e1f;
+            --inner-bg: #050814;
+            --border: #131d3a;
+            --text-muted: #536b94;
+            --text-light: #cbd5e1;
+            --neon-gold: #facc15;
+            --purple-neon: #a855f7;
+            --rocket-fire: #ff3d00;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Rajdhani', sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background: var(--background);
+            color: #fff;
+            overflow-x: hidden;
+            padding-bottom: 20px;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 12px;
+            display: none; 
+        }
+
+        /* Topbar Style */
+        .topbar {
+            background: linear-gradient(135deg, #090e1f 0%, #040711 100%);
+            padding: 12px 20px;
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            border-radius: 16px;
+            margin-bottom: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.6);
+        }
+
+        .logo {
+            color: var(--primary);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 20px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-shadow: 0 0 10px var(--primary-glow);
+            cursor: pointer;
+            justify-self: start;
+        }
+
+        .topbar-center {
+            justify-self: center;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-self: end;
+        }
+
+        .user-profile-section {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-email-display {
+            font-size: 12px;
+            color: var(--text-light);
+            background: rgba(255, 255, 255, 0.04);
+            padding: 4px 10px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            max-width: 120px;
+            text-overflow: ellipsis;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .logout-btn {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .logout-btn:hover {
+            background: var(--primary);
+            color: #000;
+            box-shadow: 0 0 10px var(--primary-glow);
+        }
+
+        .deposit-btn {
+            background: linear-gradient(135deg, #00e5ff 0%, #a855f7 100%);
+            border: none;
+            color: #fff;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.3);
+        }
+
+        .deposit-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 0 15px rgba(0, 229, 255, 0.5);
+        }
+
+        .network-ping {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            color: var(--success);
+            background: rgba(0, 230, 118, 0.08);
+            padding: 4px 10px;
+            border-radius: 20px;
+            border: 1px solid rgba(0, 230, 118, 0.15);
+        }
+
+        .ping-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--success);
+            border-radius: 50%;
+            box-shadow: 0 0 6px var(--success);
+        }
+
+        /* Center Balance Container */
+        .balance-container {
+            background: linear-gradient(135deg, #050a1b 0%, #020308 100%);
+            padding: 8px 24px;
+            border-radius: 30px;
+            border: 2px solid rgba(0, 229, 255, 0.35);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.8), 0 0 15px rgba(0, 229, 255, 0.15);
+            white-space: nowrap;
+            transform: scale(1.1);
+        }
+
+        .balance-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .balance {
+            font-size: 22px;
+            color: var(--primary);
+            font-weight: 900;
+            font-family: 'Orbitron', sans-serif;
+            text-shadow: 0 0 12px rgba(0, 229, 255, 0.35);
+        }
+
+        @media (max-width: 991px) {
+            .topbar {
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+                padding: 15px;
+                align-items: center;
+            }
+            .topbar-right {
+                width: 100%;
+                justify-content: space-between;
+                gap: 10px;
+            }
+            .deposit-btn { width: 48%; text-align: center; }
+            .balance-container { 
+                width: 100%; 
+                justify-content: center; 
+                margin: 8px 0;
+                transform: scale(1.0);
+            }
+        }
+
+        /* Cybernetic AI Banner */
+        .ai-banner {
+            background: linear-gradient(90deg, #090b1c 0%, #0d1a3a 50%, #090b1c 100%);
+            border: 1px dashed var(--primary);
+            border-radius: 12px;
+            padding: 10px 15px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 0 15px rgba(0, 229, 255, 0.15);
+        }
+
+        .ai-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #a5f3fc;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .ai-title i {
+            color: var(--primary);
+            text-shadow: 0 0 8px var(--primary);
+        }
+
+        .ai-btn {
+            background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+            border: none;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 6px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 2px 8px rgba(6, 182, 212, 0.4);
+        }
+
+        .ai-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(6, 182, 212, 0.6);
+        }
+
+        .ai-prediction-value {
+            font-size: 14px;
+            font-weight: 800;
+            color: #22c55e;
+            background: rgba(34, 197, 94, 0.1);
+            padding: 2px 10px;
+            border-radius: 6px;
+            border: 1px solid rgba(34, 197, 94, 0.2);
+            display: none;
+        }
+
+        /* History Bubble Colors */
+        .history {
+            background: var(--card-bg);
+            padding: 10px 15px;
+            overflow-x: auto;
+            white-space: nowrap;
+            display: flex;
+            gap: 8px;
+            font-size: 13px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .history::-webkit-scrollbar { height: 4px; }
+        .history::-webkit-scrollbar-thumb { background: #131d3a; border-radius: 10px; }
+
+        .history span {
+            background: #060b18;
+            color: var(--primary);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: 700;
+            border: 1px solid rgba(0, 229, 255, 0.15);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .history span.pink { color: var(--purple-neon); background: #110825; border: 1px solid rgba(168, 85, 247, 0.2); }
+        .history span.gold { color: var(--neon-gold); background: #1f1807; border: 1px solid rgba(250, 204, 21, 0.2); }
+
+        /* Main Game Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        @media (min-width: 1024px) {
+            .main-grid { grid-template-columns: 1.95fr 1.05fr; }
+        }
+
+        .game-column {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* Space Launch Box Rendering */
+        .game-box {
+            height: 380px;
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+            background: radial-gradient(circle at 50% 50%, #0d152d 0%, #02040a 100%);
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+        }
+
+        /* Moving Celestial Grid Background */
+        .grid-bg {
+            position: absolute;
+            width: 250%;
+            height: 250%;
+            top: -75%;
+            left: -75%;
+            background-size: 60px 60px;
+            background-image: 
+                linear-gradient(to right, rgba(0, 229, 255, 0.015) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 229, 255, 0.015) 1px, transparent 1px);
+            pointer-events: none;
+        }
+
+        .grid-bg.scrolling {
+            animation: cosmicFly 6s linear infinite;
+        }
+
+        @keyframes cosmicFly {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(-120px, 120px); }
+        }
+
+        /* Space Nebula and Starfield */
+        .stars-field {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            background-image: 
+                radial-gradient(circle at 10% 10%, rgba(168, 85, 247, 0.1) 0%, transparent 40%),
+                radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 30px);
+            background-size: 100% 100%, 120px 120px;
+            opacity: 0.35;
+            pointer-events: none;
+        }
+
+        .multiplier-container {
+            position: absolute;
+            top: 38%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 10;
+            pointer-events: none;
+            width: 100%;
+        }
+
+        .multiplier {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(52px, 8vw, 84px);
+            font-weight: 950;
+            color: #fff;
+            text-shadow: 0 0 35px var(--primary-glow), 0 6px 20px rgba(0,0,0,0.9);
+            line-height: 1.1;
+        }
+
+        .game-status {
+            font-size: 14px;
+            color: var(--text-muted);
+            font-weight: 700;
+            margin-top: 5px;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+        }
+
+        .game-status.crashed {
+            color: var(--rocket-fire);
+            font-weight: 800;
+            animation: shake 0.35s ease-in-out;
+            text-shadow: 0 0 15px rgba(255, 61, 0, 0.5);
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+
+        .curve-svg {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* Rocket Styling and Flame */
+        .plane-wrapper {
+            position: absolute;
+            width: 64px;
+            height: 64px;
+            z-index: 8;
+            transform: translate(-50%, -50%) rotate(0deg);
+            display: none;
+            pointer-events: none;
+            transition: transform 0.05s linear;
+        }
+
+        .plane-svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0px 0px 15px var(--primary));
+        }
+
+        .plane-glow-tail {
+            position: absolute;
+            width: 40px;
+            height: 14px;
+            background: linear-gradient(90deg, var(--rocket-fire), transparent);
+            opacity: 0.9;
+            top: 25px;
+            left: -30px;
+            transform-origin: right center;
+            border-radius: 50%;
+            animation: flameFlicker 0.08s infinite alternate;
+        }
+
+        @keyframes flameFlicker {
+            0% { transform: scaleY(0.7) scaleX(0.8); opacity: 0.6; }
+            100% { transform: scaleY(1.3) scaleX(1.2); opacity: 1; }
+        }
+
+        /* Active Astronauts Overlay */
+        .players-status {
+            position: absolute;
+            bottom: 15px;
+            left: 15px;
+            background: rgba(9, 14, 31, 0.88);
+            backdrop-filter: blur(12px);
+            border-radius: 30px;
+            padding: 7px 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 12;
+            border: 1px solid var(--border);
+        }
+
+        .players-status span {
+            font-size: 12px;
+            color: #cbd5e1;
+            font-weight: 600;
+        }
+
+        .players-status .dot {
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            display: inline-block;
+            animation: blink 1.2s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { transform: scale(0.9); opacity: 0.4; }
+            50% { transform: scale(1.2); opacity: 1; }
+        }
+
+        .loader-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 6px;
+            background: linear-gradient(90deg, var(--primary), var(--purple-neon));
+            box-shadow: 0 0 15px var(--primary);
+            width: 0%;
+            transition: width 0.1s linear;
+            z-index: 11;
+        }
+
+        /* Dual Bet Console Cards */
+        .bet-area {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        @media(min-width: 640px) {
+            .bet-area { grid-template-columns: 1fr 1fr; }
+        }
+
+        .bet-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 16px;
+            border: 1px solid var(--border);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+        }
+
+        .bet-tabs {
+            display: flex;
+            background: var(--inner-bg);
+            border-radius: 30px;
+            padding: 4px;
+            margin-bottom: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .bet-tabs div {
+            width: 50%;
+            text-align: center;
+            padding: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: 20px;
+            transition: all 0.25s ease;
+        }
+
+        .bet-tabs .active {
+            background: #131d3a;
+            color: #fff;
+            box-shadow: 0 0 10px rgba(0,0,0,0.3);
+        }
+
+        /* Auto Config Panel */
+        .auto-configs {
+            display: none;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 12px;
+            margin-bottom: 12px;
+            background: var(--inner-bg);
+            padding: 12px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.02);
+            align-items: center;
+        }
+
+        .auto-configs.active { display: grid; }
+
+        .config-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .config-item.row-layout {
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .config-item label {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .config-input-wrapper {
+            display: flex;
+            align-items: center;
+            background: #090e1f;
+            border-radius: 10px;
+            padding: 6px 10px;
+            border: 1px solid var(--border);
+            gap: 5px;
+        }
+
+        .config-input-wrapper input {
+            background: transparent;
+            border: none;
+            color: #fff;
+            width: 100%;
+            font-size: 14px;
+            font-weight: 700;
+            outline: none;
+            text-align: center;
+        }
+
+        .config-input-wrapper span {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--text-muted);
+        }
+
+        /* Custom Neon Switch Sliders */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+        }
+
+        .switch input { opacity: 0; width: 0; height: 0; }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #131d3a;
+            transition: .3s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px; width: 18px;
+            left: 3px; bottom: 3px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider { background-color: var(--primary); }
+        input:checked + .slider:before { transform: translateX(20px); }
+
+        /* Consoles Inner Layout */
+        .bet-content {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        @media (min-width: 400px) {
+            .bet-content { flex-direction: row; }
+        }
+
+        .left-panel { flex: 1.1; }
+        .right-panel { flex: 0.9; display: flex; }
+
+        .amount-box {
+            background: var(--inner-bg);
+            border-radius: 16px;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            transition: opacity 0.2s ease;
+        }
+
+        .amount-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            gap: 5px;
+        }
+
+        .btn-adjust {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #131d3a;
+            border: none;
+            color: var(--text-light);
+            font-size: 20px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .btn-adjust:hover {
+            background: #1b2952;
+        }
+
+        .amount-input {
+            background: transparent;
+            border: none;
+            color: #fff;
+            width: 80px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: 800;
+            outline: none;
+        }
+
+        .amount-input::-webkit-outer-spin-button,
+        .amount-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .quick-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+        }
+
+        .quick-btn {
+            background: #0d152d;
+            padding: 8px 2px;
+            text-align: center;
+            border-radius: 10px;
+            color: var(--text-light);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+            border: 1px solid rgba(255,255,255,0.02);
+        }
+
+        .quick-btn:hover {
+            background: #152249;
+        }
+
+        .action-btn {
+            width: 100%;
+            border: none;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #00c853 0%, #00e676 100%);
+            color: #fff;
+            font-size: 18px;
+            font-weight: 800;
+            font-family: 'Orbitron', sans-serif;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            min-height: 85px;
+            box-shadow: 0 4px 15px var(--success-glow);
+            transition: transform 0.15s ease, opacity 0.2s;
+        }
+
+        .action-btn:active {
+            transform: scale(0.97);
+        }
+
+        .action-btn span.subtext { font-size: 12px; font-weight: 600; opacity: 0.9; margin-top: 2px; font-family: 'Rajdhani', sans-serif; }
+
+        .action-btn.waiting-cancel {
+            background: linear-gradient(135deg, #d50000 0%, var(--rocket-fire) 100%);
+            box-shadow: 0 4px 15px rgba(213, 0, 0, 0.4);
+        }
+
+        .action-btn.cashout {
+            background: linear-gradient(135deg, #ff6d00 0%, var(--warning) 100%);
+            box-shadow: 0 4px 15px var(--warning-glow);
+        }
+
+        .action-btn.locked {
+            background: #0f1526 !important;
+            box-shadow: none !important;
+            color: var(--text-muted) !important;
+            cursor: not-allowed !important;
+            opacity: 0.7;
+        }
+
+        /* Stats Column View */
+        .stats-column {
+            background: var(--card-bg);
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            height: 605px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+        }
+
+        @media (max-width: 1023px) {
+            .stats-column { height: 450px; }
+        }
+
+        .stats-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border);
+            background: rgba(5, 8, 20, 0.5);
+            padding: 6px;
+        }
+
+        .stats-tab-btn {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: 10px;
+        }
+
+        .stats-tab-btn.active { color: #fff; background: #0c142c; }
+
+        .stats-header-summary {
+            padding: 12px 16px;
+            background: rgba(5, 8, 20, 0.4);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .total-bets-pill {
+            background: #0f1833;
+            color: var(--primary);
+            padding: 3px 12px;
+            border-radius: 20px;
+            font-weight: 700;
+        }
+
+        .bets-list { overflow-y: auto; flex-grow: 1; }
+        .bets-list::-webkit-scrollbar { width: 4px; }
+        .bets-list::-webkit-scrollbar-thumb { background: #131d3a; border-radius: 4px; }
+
+        .bet-row {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr 1fr;
+            align-items: center;
+            padding: 8px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.01);
+            font-size: 13px;
+            transition: background 0.3s ease;
+        }
+
+        .avatar-badge {
+            width: 22px; height: 22px;
+            border-radius: 50%;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 10px; font-weight: 800; color: #fff;
+            margin-right: 8px;
+        }
+
+        .av-1 { background: linear-gradient(135deg, #00e5ff, #a855f7); }
+        .av-2 { background: linear-gradient(135deg, #00e676, #00e5ff); }
+        .av-3 { background: linear-gradient(135deg, #bc00dd, #ff3d00); }
+        .av-4 { background: linear-gradient(135deg, #facc15, #ff9100); }
+        .av-5 { background: linear-gradient(135deg, #00b0ff, #00e5ff); }
+
+        .bet-user { display: flex; align-items: center; font-weight: 600; color: var(--text-light); }
+        .bet-amount-val { font-weight: 700; color: #cbd5e1; }
+        .bet-cashout-status { text-align: right; font-weight: 700; color: var(--text-muted); }
+
+        .bet-row.cashed-out-row { background: rgba(0, 230, 118, 0.06); }
+        .bet-row.cashed-out-row .bet-cashout-status { color: var(--success); }
+        .bet-row.cashed-out-row .bet-amount-val { color: var(--success); }
+
+        /* General UI Toasts */
+        #toast-container {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            pointer-events: none;
+            width: 90%;
+            max-width: 400px;
+        }
+
+        .toast {
+            background: rgba(5, 8, 20, 0.98);
+            border: 1px solid var(--primary);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 13px;
+            box-shadow: 0 10px 30px rgba(0, 229, 255, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: center;
+            animation: slideInUp 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes slideInUp {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* Screen Gateway Selectors */
+        .auth-container {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: radial-gradient(circle at 50% 50%, #091024 0%, #010205 100%);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 9999;
+            padding: 15px;
+        }
+
+        .auth-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 35px 30px;
+            width: 100%;
+            max-width: 440px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+            text-align: center;
+        }
+
+        .auth-logo {
+            color: var(--primary);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 26px;
+            font-weight: 900;
+            letter-spacing: 3px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .auth-logo svg { width: 38px; height: 38px; fill: var(--primary); filter: drop-shadow(0 0 8px var(--primary-glow)); }
+
+        .mode-select-btn {
+            width: 100%;
+            padding: 16px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s;
+            background: rgba(255, 255, 255, 0.01);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin-bottom: 12px;
+        }
+
+        .real-mode-btn { border-color: rgba(0, 230, 118, 0.3); }
+        .real-mode-btn:hover {
+            background: rgba(0, 230, 118, 0.08);
+            border-color: var(--success);
+            transform: translateY(-2px);
+        }
+
+        .demo-mode-btn { border-color: rgba(0, 229, 255, 0.3); }
+        .demo-mode-btn:hover {
+            background: rgba(0, 229, 255, 0.08);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .mode-title {
+            font-size: 16px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .real-mode-btn .mode-title { color: var(--success); }
+        .demo-mode-btn .mode-title { color: var(--primary); }
+
+        .mode-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .auth-switch-text { font-size: 13px; color: var(--text-muted); margin-top: 20px; }
+        .auth-switch-text span { color: var(--primary); font-weight: 700; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <div id="toast-container"></div>
+
+    <!-- Mode Selector Screen -->
+    <div class="auth-container" id="auth-screen">
+        <div class="auth-card">
+            <div class="auth-logo">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 2s-5 4.5-5 10c0 1 .1 2 .3 3H5l-1 4h3l1-2h8l1 2h3l-1-4h-2.3c.2-1 .3-2 .3-3 0-5.5-5-10-5-10zm-1.5 9c-.83 0-1.5-.67-1.5-1.5S9.67 8 10.5 8s1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm3 3c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z" transform="rotate(45 12 12)"/>
+                </svg>
+                Cosmos Crash
+            </div>
+
+            <div id="mode-selector-wrapper">
+                <h3 style="margin-bottom: 25px; font-weight: 800; font-size: 18px; color: #fff; font-family: 'Orbitron', sans-serif;">LAUNCH SEQUENCE</h3>
+                
+                <button class="mode-select-btn real-mode-btn" onclick="startRealMode()">
+                    <div class="mode-title"><i class="fa-solid fa-wallet"></i> Real Space Mission</div>
+                    <div class="mode-desc">Launch using real account balance</div>
+                </button>
+
+                <button class="mode-select-btn demo-mode-btn" onclick="enableDemoMode()">
+                    <div class="mode-title"><i class="fa-solid fa-shuttle-space"></i> Training Simulation</div>
+                    <div class="mode-desc">Practice with ৳5,000 free simulation fuel</div>
+                </button>
+
+                <div class="auth-switch-text">
+                    Go back to <span onclick="window.location.href='index.html'">Lobby Wallet</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Game Panel layout -->
+    <div class="app-container" id="game-app-container">
+
+        <!-- Top Navigation -->
+        <div class="topbar">
+            <div class="logo" onclick="window.location.href='index.html'">
+                <i class="fa-solid fa-rocket" style="font-size: 18px; margin-right: 8px; color: var(--primary);"></i>
+                Cosmos
+            </div>
+
+            <div class="topbar-center">
+                <div class="balance-container">
+                    <span class="balance-label">Fuel Pool</span>
+                    <div class="balance" id="user-balance">0.00 <span style="font-size: 13px; color: var(--text-muted); font-weight: 700;">৳</span></div>
+                </div>
+            </div>
+
+            <div class="topbar-right">
+                <button class="deposit-btn" onclick="window.location.href='index.html'">Lobby Wallet</button>
+                <div class="user-profile-section" id="user-profile-section">
+                    <span class="user-email-display" id="user-display-phone" style="display: none; background: rgba(0, 229, 255, 0.1); border-color: rgba(0, 229, 255, 0.2); color: var(--primary);"></span>
+                    <span class="user-email-display" id="user-display-name">Loading...</span>
+                    <button class="logout-btn" onclick="handleLogout()">Exit</button>
+                </div>
+                <div class="network-ping">
+                    <span class="ping-dot"></span>
+                    <span>ORBIT ONLINE</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Signals Terminal -->
+        <div class="ai-banner">
+            <div class="ai-title">
+                <i class="fa-solid fa-satellite-dish"></i>
+                <span>COSMOS WARP-DRIVE COMPUTER SIGNAL</span>
+            </div>
+            <div class="ai-prediction-value" id="ai-prediction-box">SIGNAL: --</div>
+            <button class="ai-btn" id="ai-unlock-btn" onclick="promptAISignal()">UNLOCK TELEMETRY SIGNAL</button>
+        </div>
+
+        <!-- Historical Crash logs -->
+        <div class="history" id="history-bar">
+            <span class="pink">1.85x</span>
+            <span>1.22x</span>
+            <span class="gold">24.50x</span>
+            <span>1.05x</span>
+            <span class="pink">3.12x</span>
+            <span>1.50x</span>
+            <span>1.14x</span>
+            <span class="gold">51.20x</span>
+            <span>1.98x</span>
+        </div>
+
+        <div class="main-grid">
+
+            <!-- Real-time Space Map view -->
+            <div class="game-column">
+
+                <div class="game-box" id="game-box-ref">
+                    <div class="grid-bg scrolling" id="grid-bg-element"></div>
+                    <div class="stars-field" id="stars-field-element"></div>
+
+                    <!-- Parabolic Warp Curve Line -->
+                    <svg class="curve-svg" id="game-svg" viewBox="0 0 1000 500" preserveAspectRatio="none">
+                        <path id="curve-fill" d="M 100 420" fill="url(#curve-grad)" opacity="0.15"></path>
+                        <path id="curve-line" d="M 100 420" stroke="#00e5ff" stroke-width="5" fill="none" stroke-linecap="round"></path>
+                        
+                        <defs>
+                            <linearGradient id="curve-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#00e5ff" />
+                                <stop offset="100%" stop-color="transparent" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+
+                    <!-- Neon Space Rocket Booster -->
+                    <div class="plane-wrapper" id="plane">
+                        <div class="plane-glow-tail"></div>
+                        <svg class="plane-svg" viewBox="0 0 24 24" fill="#00e5ff">
+                            <path d="M12 2s-5 4.5-5 10c0 1 .1 2 .3 3H5l-1 4h3l1-2h8l1 2h3l-1-4h-2.3c.2-1 .3-2 .3-3 0-5.5-5-10-5-10zm-1.5 9c-.83 0-1.5-.67-1.5-1.5S9.67 8 10.5 8s1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm3 3c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z" transform="rotate(45 12 12)"/>
+                        </svg>
+                    </div>
+
+                    <!-- Multiplying HUD Indicators -->
+                    <div class="multiplier-container">
+                        <div class="multiplier" id="multi-text">1.00x</div>
+                        <div class="game-status" id="game-status-text">Preparing Engines</div>
+                    </div>
+
+                    <!-- Active Players Overlay -->
+                    <div class="players-status">
+                        <span class="dot"></span>
+                        <span><strong id="active-players-count">1,402</strong> Co-Pilots Active</span>
+                    </div>
+
+                    <!-- Loading Progress countdown -->
+                    <div class="loader-bar" id="waiting-loader"></div>
+                </div>
+
+                <!-- Dual Launch Consoles -->
+                <div class="bet-area">
+
+                    <!-- CONSOLE PANEL 1 -->
+                    <div class="bet-card" id="panel-1">
+                        <div class="bet-tabs">
+                            <div class="active" id="tab-bet-1" onclick="toggleBetTab(1, 'manual')">Manual Launch</div>
+                            <div id="tab-auto-1" onclick="toggleBetTab(1, 'auto')">Auto Pilot</div>
+                        </div>
+                        
+                        <div class="auto-configs" id="auto-configs-1">
+                            <div class="config-item row-layout">
+                                <label>Auto Deploy</label>
+                                <label class="switch">
+                                    <input type="checkbox" id="auto-bet-toggle-1">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div class="config-item row-layout">
+                                <label>Auto Escape</label>
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    <label class="switch" style="transform: scale(0.9);">
+                                        <input type="checkbox" id="auto-cashout-toggle-1">
+                                        <span class="slider"></span>
+                                    </label>
+                                    <div class="config-input-wrapper" style="max-width: 90px; padding: 4px 6px;">
+                                        <input type="number" step="0.01" min="1.01" value="2.00" id="auto-cashout-val-1">
+                                        <span>x</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bet-content">
+                            <div class="left-panel">
+                                <div class="amount-box">
+                                    <div class="amount-top">
+                                        <button class="btn-adjust" onclick="adjustAmount(1, -1)">-</button>
+                                        <input type="number" class="amount-input" id="amount-val-1" value="10.00" min="1" step="any" oninput="validateBetInput(1)" onblur="formatBetInputOnBlur(1)">
+                                        <button class="btn-adjust" onclick="adjustAmount(1, 1)">+</button>
+                                    </div>
+                                    <div class="quick-grid">
+                                        <div class="quick-btn" onclick="setAmount(1, 10)">10</div>
+                                        <div class="quick-btn" onclick="setAmount(1, 50)">50</div>
+                                        <div class="quick-btn" onclick="setAmount(1, 100)">100</div>
+                                        <div class="quick-btn" onclick="setAmount(1, 500)">500</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="right-panel">
+                                <button class="action-btn" id="btn-1" onclick="handleButtonClick(1)">
+                                    <span class="main-text">LAUNCH</span>
+                                    <span class="subtext" id="sub-1">10.00 BDT</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CONSOLE PANEL 2 -->
+                    <div class="bet-card" id="panel-2">
+                        <div class="bet-tabs">
+                            <div class="active" id="tab-bet-2" onclick="toggleBetTab(2, 'manual')">Manual Launch</div>
+                            <div id="tab-auto-2" onclick="toggleBetTab(2, 'auto')">Auto Pilot</div>
+                        </div>
+
+                        <div class="auto-configs" id="auto-configs-2">
+                            <div class="config-item row-layout">
+                                <label>Auto Deploy</label>
+                                <label class="switch">
+                                    <input type="checkbox" id="auto-bet-toggle-2">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div class="config-item row-layout">
+                                <label>Auto Escape</label>
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    <label class="switch" style="transform: scale(0.9);">
+                                        <input type="checkbox" id="auto-cashout-toggle-2">
+                                        <span class="slider"></span>
+                                    </label>
+                                    <div class="config-input-wrapper" style="max-width: 90px; padding: 4px 6px;">
+                                        <input type="number" step="0.01" min="1.01" value="2.00" id="auto-cashout-val-2">
+                                        <span>x</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bet-content">
+                            <div class="left-panel">
+                                <div class="amount-box">
+                                    <div class="amount-top">
+                                        <button class="btn-adjust" onclick="adjustAmount(2, -1)">-</button>
+                                        <input type="number" class="amount-input" id="amount-val-2" value="10.00" min="1" step="any" oninput="validateBetInput(2)" onblur="formatBetInputOnBlur(2)">
+                                        <button class="btn-adjust" onclick="adjustAmount(2, 1)">+</button>
+                                    </div>
+                                    <div class="quick-grid">
+                                        <div class="quick-btn" onclick="setAmount(2, 10)">10</div>
+                                        <div class="quick-btn" onclick="setAmount(2, 50)">50</div>
+                                        <div class="quick-btn" onclick="setAmount(2, 100)">100</div>
+                                        <div class="quick-btn" onclick="setAmount(2, 500)">500</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="right-panel">
+                                <button class="action-btn" id="btn-2" onclick="handleButtonClick(2)">
+                                    <span class="main-text">LAUNCH</span>
+                                    <span class="subtext" id="sub-2">10.00 BDT</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Stats & Ledger Streams -->
+            <div class="stats-column">
+                <div class="stats-tabs">
+                    <div class="stats-tab-btn active" id="tab-all" onclick="changeStatsTab('all')">Current Mission</div>
+                    <div class="stats-tab-btn" id="tab-my" onclick="changeStatsTab('my')">My Records</div>
+                </div>
+                
+                <div class="stats-header-summary">
+                    <div>Total Fuel Value: <span id="stats-total-pool" style="color: var(--primary);">0.00 ৳</span></div>
+                    <div class="total-bets-pill" id="total-bets-stats">0 Rockets</div>
+                </div>
+                
+                <div class="bets-list" id="bets-stream"></div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- MAIN GAME SIMULATOR ENGINE (SPACE SPECIAL EDITION) -->
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyDQCLTsR2X1b3CKrWXA7YaHB06141BEGvk",
+            authDomain: "earnmaster-bd-3a690.firebaseapp.com",
+            databaseURL: "https://earnmaster-bd-3a690-default-rtdb.firebaseio.com",
+            projectId: "earnmaster-bd-3a690",
+            storageBucket: "earnmaster-bd-3a690.firebasestorage.app",
+            messagingSenderId: "317769664780",
+            appId: "1:317769664780:web:254096c8224fa99ee5e129"
+        };
+
+        // Initialize Firebase instances
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.database();
+
+        let uid = null;
+        let balance = 0.00;
+        let isDemoMode = false;
+        let dbRefInstance = null;
+        let isAISignalUnlocked = false;
+
+        // Custom Sound Generator Engine using Web Audio API
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new AudioContext();
+            }
+        }
+
+        function playSynthBeep(freq, duration) {
+            try {
+                initAudio();
+                if (!audioCtx) return;
+                let osc = audioCtx.createOscillator();
+                let gainNode = audioCtx.createGain();
+                osc.type = "sine";
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gainNode.gain.setValueAtTime(0.06, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+                osc.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch(e) {}
+        }
+
+        function playCrashSound() {
+            try {
+                initAudio();
+                if (!audioCtx) return;
+                let osc = audioCtx.createOscillator();
+                let gainNode = audioCtx.createGain();
+                osc.type = "triangle";
+                osc.frequency.setValueAtTime(140, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(10, audioCtx.currentTime + 0.8);
+                gainNode.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.8);
+                osc.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.8);
+            } catch(e) {}
+        }
+
+        // Secure Crash Point Data Storage
+        let _internalSecuredStore = {
+            _rawVal: 1.00,
+            set target(v) { this._rawVal = btoa(v.toString()); },
+            get target() { return parseFloat(atob(this._rawVal)); }
+        };
+
+        let activeFakeBets = [];
+        let dbTargetOverride = null;
+
+        // Space isolated settings path (prevents collision with Aviator game)
+        db.ref('settings_cosmos').on('value', snap => {
+            const data = snap.val();
+            if (data && data.next_crash_override) {
+                dbTargetOverride = parseFloat(data.next_crash_override);
+            }
+        });
+
+        // Auth verification listener
+        auth.onAuthStateChanged(user => {
+            if (user && !isDemoMode) {
+                uid = user.uid;
+                startRealModeSession();
+            }
+        });
+
+        function startRealMode() {
+            initAudio();
+            const user = auth.currentUser;
+            if (user) {
+                uid = user.uid;
+                startRealModeSession();
+            } else {
+                showToast("Please log in through the main lobby!");
+                setTimeout(() => {
+                    enableDemoMode();
+                }, 1500);
+            }
+        }
+
+        function startRealModeSession() {
+            isDemoMode = false;
+            document.getElementById('auth-screen').style.display = 'none';
+            document.getElementById('game-app-container').style.display = 'block';
+            syncUserData();
+            showToast("Real space flight initialized!");
+        }
+
+        function enableDemoMode() {
+            initAudio();
+            isDemoMode = true;
+            uid = "demo_user_cosmos";
+            
+            let localBal = localStorage.getItem('cosmos_demo_balance');
+            if (localBal === null) {
+                balance = 5000.00;
+                localStorage.setItem('cosmos_demo_balance', balance.toFixed(2));
+            } else {
+                balance = parseFloat(localBal);
+            }
+
+            document.getElementById('auth-screen').style.display = 'none';
+            document.getElementById('game-app-container').style.display = 'block';
+            document.getElementById('user-display-name').innerText = "Simulated Pilot";
+            document.getElementById('user-display-phone').style.display = "none";
+            updateBalanceUI();
+            showToast("Training Mode activated! ৳5,000 free simulation fuel added.");
+        }
+
+        function syncUserData() {
+            if (isDemoMode) return;
+            if (dbRefInstance) dbRefInstance.off();
+
+            dbRefInstance = db.ref(`users/${uid}`);
+            dbRefInstance.on('value', snap => {
+                const data = snap.val();
+                if (data) {
+                    if (data.isBlocked) {
+                        showToast("Account currently suspended!");
+                        handleLogout();
+                        return;
+                    }
+                    balance = data.balance || 0;
+                    updateBalanceUI();
+                    document.getElementById('user-display-name').innerText = data.name || "Pilot";
+                    
+                    const phoneEl = document.getElementById('user-display-phone');
+                    if (data.phone) {
+                        phoneEl.innerText = data.phone;
+                        phoneEl.style.display = "inline-block";
+                        checkAISignalPermission(data.phone);
+                    } else {
+                        phoneEl.style.display = "none";
+                    }
+                }
+            });
+        }
+
+        function checkAISignalPermission(phoneNumber) {
+            if (isDemoMode) return;
+            
+            db.ref(`ai_activated_users/${phoneNumber}`).on('value', snap => {
+                if (snap.val() === true) {
+                    isAISignalUnlocked = true;
+                    document.getElementById('ai-unlock-btn').style.display = 'none';
+                    document.getElementById('ai-prediction-box').style.display = 'block';
+                    calculateAISignal();
+                } else {
+                    isAISignalUnlocked = false;
+                    document.getElementById('ai-unlock-btn').style.display = 'inline-block';
+                    document.getElementById('ai-prediction-box').style.display = 'none';
+                }
+            });
+        }
+
+        function updateBalanceUI() {
+            document.getElementById('user-balance').innerHTML = balance.toFixed(2) + ' <span style="font-size: 13px; color: var(--text-muted); font-weight: 700;">৳</span>';
+        }
+
+        function handleLogout() {
+            if (isDemoMode) {
+                isDemoMode = false;
+                uid = null;
+                document.getElementById('auth-screen').style.display = 'flex';
+                document.getElementById('game-app-container').style.display = 'none';
+                showToast("Simulation session aborted.");
+            } else {
+                auth.signOut().then(() => {
+                    window.location.href = 'index.html';
+                });
+            }
+        }
+
+        function showToast(msg) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = `<i class="fa-solid fa-satellite" style="color: var(--primary);"></i> <span>${msg}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => { toast.remove(); }, 3500);
+        }
+
+        /* TELEMETRY AI ENGINE */
+        function promptAISignal() {
+            if (isDemoMode) {
+                showToast("Telemetry Predictor only available in Real Space flight!");
+                return;
+            }
+
+            db.ref(`users/${uid}/phone`).once('value', snap => {
+                let userPhone = snap.val();
+                if (!userPhone) {
+                    userPhone = prompt("Enter your registered phone number to verify Cosmos Telemetry clearance:");
+                    if (!userPhone) return;
+                    userPhone = userPhone.trim();
+                    db.ref(`users/${uid}/phone`).set(userPhone);
+                }
+
+                db.ref(`ai_activated_users/${userPhone}`).once('value', aiSnap => {
+                    if (aiSnap.val() === true) {
+                        isAISignalUnlocked = true;
+                        document.getElementById('ai-unlock-btn').style.display = 'none';
+                        document.getElementById('ai-prediction-box').style.display = 'block';
+                        showToast("Warp-Drive Prediction Terminal Online.");
+                        calculateAISignal();
+                    } else {
+                        alert(`Telemetry Signal is not active for ${userPhone}. Please contact the flight controller to activate.`);
+                    }
+                });
+            });
+        }
+
+        function calculateAISignal() {
+            if (!isAISignalUnlocked) return;
+            
+            const exactTarget = _internalSecuredStore.target;
+            if (exactTarget <= 1.15) {
+                document.getElementById('ai-prediction-box').innerText = "SIGNAL: HIGH TURBULENCE (Skip Flight)";
+                document.getElementById('ai-prediction-box').style.color = "var(--rocket-fire)";
+            } else {
+                let lowerBound = Math.max(1.05, exactTarget * 0.78);
+                let upperBound = Math.max(1.10, exactTarget * 0.92);
+                document.getElementById('ai-prediction-box').innerText = `TELEMETRY: ESCAPE BETWEEN ${lowerBound.toFixed(2)}x - ${upperBound.toFixed(2)}x`;
+                document.getElementById('ai-prediction-box').style.color = "var(--success)";
+            }
+        }
+
+        /* FLIGHT SYSTEM ENGINE */
+        let gameCycle = "waiting"; 
+        let waitingCountdown = 6.0;
+        let activeMultiplier = 1.00;
+        let progressInterval = null;
+        let animationFrameId = null;
+
+        let betPlaced1 = false;
+        let betPlaced2 = false;
+        let betAmount1 = 10.00;
+        let betAmount2 = 10.00;
+        let autoBet1 = false;
+        let autoBet2 = false;
+
+        let statsTab = "all";
+
+        const curveLine = document.getElementById('curve-line');
+        const curveFill = document.getElementById('curve-fill');
+        const plane = document.getElementById('plane');
+        const gameBox = document.getElementById('game-box-ref');
+
+        function startSyncGameLoop() {
+            prepareNextRound();
+        }
+
+        function generateFakeUsers() {
+            const spacesuitNames = ["Neil", "Buzz", "Yuri", "Elon", "Valentina", "Sally", "Chris", "Peggy", "Gagarin", "Aldrin", "Shepard", "Grissom", "Chawla", "Hadfield"];
+            activeFakeBets = [];
+            
+            const numUsers = 12 + Math.floor(Math.random() * 8);
+            for(let i=0; i < numUsers; i++) {
+                let name = spacesuitNames[Math.floor(Math.random() * spacesuitNames.length)] + "_" + (100 + Math.floor(Math.random() * 899));
+                let amount = Math.floor(10 + (Math.random() * 4500));
+                let targetCashout = parseFloat((1.1 + (Math.random() * 3.8)).toFixed(2));
+                activeFakeBets.push({
+                    name: name,
+                    amount: amount,
+                    targetCashout: targetCashout,
+                    isCashedOut: false,
+                    avatarStyle: Math.floor(Math.random() * 5) + 1
+                });
+            }
+        }
+
+        function prepareNextRound() {
+            gameCycle = "waiting";
+            waitingCountdown = 6.0;
+            activeMultiplier = 1.00;
+            
+            document.getElementById('game-status-text').innerText = "Refueling Rocket";
+            document.getElementById('multi-text').style.color = "#ffffff";
+            document.getElementById('multi-text').innerText = "1.00x";
+            
+            curveLine.setAttribute('d', "M 100 420");
+            curveFill.setAttribute('d', "M 100 420");
+            plane.style.display = "none";
+
+            // Crash calculations
+            let secureVal = 1.00;
+
+            if (dbTargetOverride && dbTargetOverride > 1.00) {
+                secureVal = dbTargetOverride;
+                db.ref('settings_cosmos/next_crash_override').set(null);
+                dbTargetOverride = null;
+            } else {
+                const userProvidedMults = [
+                    1.10, 1.30, 1.02, 1.15, 1.42, 1.08, 1.22, 1.55, 1.11, 1.05, 1.18, 1.01, 1.33, 1.47, 1.25,
+                    1.09, 1.28, 1.06, 1.44, 1.62, 1.19, 1.12, 1.35, 1.04, 1.27, 1.58, 1.16, 1.08, 1.21, 1.03,
+                    1.39, 1.73, 1.29, 1.14, 1.31, 1.07, 1.25, 1.49, 1.13, 1.06, 1.17, 1.02, 1.48, 1.66, 1.24,
+                    1.19, 1.37, 1.09, 1.29, 1.53, 1.15, 1.11, 1.26, 1.05, 1.41, 1.78, 1.22, 1.07, 1.20, 1.01,
+                    1.34, 1.59, 1.18, 1.13, 1.32, 1.06, 1.24, 1.45, 1.12, 1.09, 1.23, 1.04, 1.52, 1.81, 1.27,
+                    1.16, 1.38, 1.08, 1.31, 1.57, 1.14, 1.10, 1.25, 1.03, 1.46, 1.69, 1.21, 1.18, 1.40, 1.09,
+                    1.28, 1.51, 1.17, 1.05, 1.19, 1.02, 1.36, 1.63, 1.20, 1.12, 1.29, 1.05, 1.43, 1.74, 1.26,
+                    1.15, 1.34, 1.07, 1.26, 1.54, 1.13, 1.08, 1.22, 1.01, 1.49, 1.85, 1.28, 1.17, 1.39, 1.10
+                ];
+
+                let randomIndex = Math.floor(Math.random() * userProvidedMults.length);
+                secureVal = userProvidedMults[randomIndex];
+            }
+            _internalSecuredStore.target = secureVal;
+
+            calculateAISignal();
+            generateFakeUsers();
+            evaluateAutoBets();
+            updateLockedButtonStates();
+
+            let startTime = Date.now();
+            if (progressInterval) clearInterval(progressInterval);
+            
+            let lastRemainingSec = 6;
+            progressInterval = setInterval(() => {
+                let elapsed = (Date.now() - startTime) / 1000;
+                let remaining = Math.max(0, 6.0 - elapsed);
+                let percent = (remaining / 6.0) * 100;
+                document.getElementById('waiting-loader').style.width = percent + "%";
+
+                let currentIntRemaining = Math.ceil(remaining);
+                if (currentIntRemaining !== lastRemainingSec && currentIntRemaining > 0) {
+                    playSynthBeep(600, 0.08);
+                    lastRemainingSec = currentIntRemaining;
+                }
+
+                if (remaining <= 0) {
+                    clearInterval(progressInterval);
+                    document.getElementById('waiting-loader').style.width = "0%";
+                    initiateFlight();
+                } else {
+                    document.getElementById('game-status-text').innerText = `IGNITION IN ${remaining.toFixed(1)}s`;
+                }
+            }, 50);
+        }
+
+        function initiateFlight() {
+            gameCycle = "flying";
+            document.getElementById('game-status-text').innerText = "WARP ACTIVE";
+            document.getElementById('multi-text').style.color = "var(--primary)";
+            plane.style.display = "block";
+            updateLockedButtonStates();
+
+            playSynthBeep(880, 0.2);
+
+            let startTime = Date.now();
+            
+            function updateFrame() {
+                if (gameCycle !== "flying") return;
+                
+                let elapsedSeconds = (Date.now() - startTime) / 1000;
+                activeMultiplier = 1.00 * Math.exp(0.12 * elapsedSeconds);
+                document.getElementById('multi-text').innerText = activeMultiplier.toFixed(2) + "x";
+
+                let currentTarget = _internalSecuredStore.target;
+                
+                let denominator = Math.max(0.01, currentTarget - 1.00);
+                let progress = Math.min(1.0, (activeMultiplier - 1.00) / denominator);
+                
+                let svgX = 100 + (progress * 780);
+                let svgY = 420 - (Math.pow(progress, 1.4) * 320);
+
+                let boxWidth = gameBox.clientWidth;
+                let boxHeight = gameBox.clientHeight;
+                let planeX = (svgX / 1000) * boxWidth;
+                let planeY = (svgY / 500) * boxHeight;
+
+                curveLine.setAttribute('d', `M 100 420 Q ${100 + (svgX - 100) * 0.5} 420 ${svgX} ${svgY}`);
+                curveFill.setAttribute('d', `M 100 420 Q ${100 + (svgX - 100) * 0.5} 420 ${svgX} ${svgY} L ${svgX} 420 Z`);
+
+                plane.style.left = planeX + "px";
+                plane.style.top = planeY + "px";
+
+                let angle = progress * 35;
+                plane.style.transform = `translate(-50%, -50%) rotate(${-angle}deg)`;
+
+                evaluateAutoCashouts();
+                updateDynamicButtons();
+                simulateFakeUserCashouts();
+
+                if (activeMultiplier >= currentTarget) {
+                    executeCrash();
+                } else {
+                    animationFrameId = requestAnimationFrame(updateFrame);
+                }
+            }
+
+            animationFrameId = requestAnimationFrame(updateFrame);
+        }
+
+        function simulateFakeUserCashouts() {
+            activeFakeBets.forEach(fake => {
+                if (!fake.isCashedOut && activeMultiplier >= fake.targetCashout && fake.targetCashout < _internalSecuredStore.target) {
+                    fake.isCashedOut = true;
+                    playSynthBeep(1000, 0.05);
+                }
+            });
+        }
+
+        function executeCrash() {
+            gameCycle = "crashed";
+            document.getElementById('game-status-text').innerText = "WARPED OUT! 💥";
+            document.getElementById('game-status-text').classList.add('crashed');
+            document.getElementById('multi-text').style.color = "var(--rocket-fire)";
+            
+            playCrashSound();
+
+            let finalPoint = _internalSecuredStore.target;
+            document.getElementById('multi-text').innerText = finalPoint.toFixed(2) + "x";
+
+            let planeLeft = parseFloat(plane.style.left || (gameBox.clientWidth * 0.88));
+            let planeTop = parseFloat(plane.style.top || (gameBox.clientHeight * 0.2));
+            
+            let flyOutTime = 0;
+            function flyOut() {
+                if (flyOutTime < 25) {
+                    planeLeft += 35; 
+                    planeTop -= 25; 
+                    plane.style.left = planeLeft + "px";
+                    plane.style.top = planeTop + "px";
+                    flyOutTime++;
+                    requestAnimationFrame(flyOut);
+                } else {
+                    plane.style.display = "none";
+                }
+            }
+            requestAnimationFrame(flyOut);
+
+            addHistoryRecord(finalPoint);
+            processLostBets();
+            updateLockedButtonStates();
+
+            setTimeout(() => {
+                document.getElementById('game-status-text').classList.remove('crashed');
+                prepareNextRound();
+            }, 3000);
+        }
+
+        function addHistoryRecord(val) {
+            const container = document.getElementById('history-bar');
+            const bubble = document.createElement('span');
+            bubble.innerText = val.toFixed(2) + "x";
+            
+            if (val >= 10.0) bubble.className = "gold";
+            else if (val >= 2.0) bubble.className = "pink";
+            
+            container.insertBefore(bubble, container.firstChild);
+            if (container.children.length > 20) {
+                container.lastChild.remove();
+            }
+        }
+
+        /* DYNAMIC CONSOLE SYSTEM */
+        function toggleInputControlsState(panelId, enable) {
+            const inputEl = document.getElementById(`amount-val-${panelId}`);
+            if (inputEl) inputEl.disabled = !enable;
+            
+            const amountBox = document.querySelector(`#panel-${panelId} .amount-box`);
+            if (amountBox) {
+                if (enable) {
+                    amountBox.style.opacity = "1";
+                    amountBox.style.pointerEvents = "auto";
+                } else {
+                    amountBox.style.opacity = "0.5";
+                    amountBox.style.pointerEvents = "none";
+                }
+            }
+        }
+
+        function updateBetAmount(panelId, value) {
+            if (panelId === 1 && betPlaced1) return;
+            if (panelId === 2 && betPlaced2) return;
+
+            let parsed = parseFloat(value);
+            if (isNaN(parsed) || parsed < 1.00) {
+                parsed = 1.00;
+            }
+
+            if (panelId === 1) {
+                betAmount1 = parsed;
+                const btn1 = document.getElementById('btn-1');
+                if (!betPlaced1 && !btn1.classList.contains('locked')) {
+                    document.getElementById('sub-1').innerText = betAmount1.toFixed(2) + " BDT";
+                }
+            } else {
+                betAmount2 = parsed;
+                const btn2 = document.getElementById('btn-2');
+                if (!betPlaced2 && !btn2.classList.contains('locked')) {
+                    document.getElementById('sub-2').innerText = betAmount2.toFixed(2) + " BDT";
+                }
+            }
+        }
+
+        window.adjustAmount = function(panelId, diff) {
+            if (panelId === 1 && betPlaced1) return;
+            if (panelId === 2 && betPlaced2) return;
+
+            let el = document.getElementById(`amount-val-${panelId}`);
+            let currentVal = parseFloat(el.value) || 10.00;
+            let newVal = Math.max(1.00, currentVal + diff);
+            
+            el.value = newVal.toFixed(2);
+            updateBetAmount(panelId, newVal);
+        }
+
+        window.setAmount = function(panelId, val) {
+            if (panelId === 1 && betPlaced1) return;
+            if (panelId === 2 && betPlaced2) return;
+
+            let el = document.getElementById(`amount-val-${panelId}`);
+            el.value = val.toFixed(2);
+            updateBetAmount(panelId, val);
+        }
+
+        window.validateBetInput = function(panelId) {
+            let el = document.getElementById(`amount-val-${panelId}`);
+            let rawVal = el.value;
+            let parsed = parseFloat(rawVal);
+            
+            if (!isNaN(parsed) && parsed >= 1.00) {
+                updateBetAmount(panelId, parsed);
+            }
+        }
+
+        window.formatBetInputOnBlur = function(panelId) {
+            let el = document.getElementById(`amount-val-${panelId}`);
+            let parsed = parseFloat(el.value);
+            
+            if (isNaN(parsed) || parsed < 1.00) {
+                parsed = 1.00;
+            }
+            el.value = parsed.toFixed(2);
+            updateBetAmount(panelId, parsed);
+        }
+
+        window.toggleBetTab = function(panelId, mode) {
+            const configs = document.getElementById(`auto-configs-${panelId}`);
+            const tabBet = document.getElementById(`tab-bet-${panelId}`);
+            const tabAuto = document.getElementById(`tab-auto-${panelId}`);
+
+            if (mode === 'auto') {
+                configs.classList.add('active');
+                tabAuto.classList.add('active');
+                tabBet.classList.remove('active');
+            } else {
+                configs.classList.remove('active');
+                tabBet.classList.add('active');
+                tabAuto.classList.remove('active');
+                document.getElementById(`auto-bet-toggle-${panelId}`).checked = false;
+                document.getElementById(`auto-cashout-toggle-${panelId}`).checked = false;
+            }
+        }
+
+        function updateLockedButtonStates() {
+            const btn1 = document.getElementById('btn-1');
+            const btn2 = document.getElementById('btn-2');
+
+            if (gameCycle === "flying" || gameCycle === "crashed") {
+                if (!betPlaced1) {
+                    btn1.classList.add('locked');
+                    btn1.innerHTML = `<span class="main-text">LOCKED</span><span class="subtext">Awaiting Launch Window</span>`;
+                }
+                if (!betPlaced2) {
+                    btn2.classList.add('locked');
+                    btn2.innerHTML = `<span class="main-text">LOCKED</span><span class="subtext">Awaiting Launch Window</span>`;
+                }
+            } else {
+                if (!betPlaced1) {
+                    btn1.classList.remove('locked');
+                    btn1.innerHTML = `<span class="main-text">LAUNCH</span><span class="subtext">${betAmount1.toFixed(2)} BDT</span>`;
+                }
+                if (!betPlaced2) {
+                    btn2.classList.remove('locked');
+                    btn2.innerHTML = `<span class="main-text">LAUNCH</span><span class="subtext">${betAmount2.toFixed(2)} BDT</span>`;
+                }
+            }
+        }
+
+        window.handleButtonClick = function(panelId) {
+            if (panelId === 1) {
+                if (!betPlaced1) {
+                    if (gameCycle !== "waiting") {
+                        showToast("Warp sequence initiated! Wait for window.");
+                        return;
+                    }
+                    placeBet(1);
+                } else {
+                    if (gameCycle === "waiting") {
+                        cancelBet(1);
+                    } else if (gameCycle === "flying") {
+                        executeCashout(1);
+                    }
+                }
+            } else {
+                if (!betPlaced2) {
+                    if (gameCycle !== "waiting") {
+                        showToast("Warp sequence initiated! Wait for window.");
+                        return;
+                    }
+                    placeBet(2);
+                } else {
+                    if (gameCycle === "waiting") {
+                        cancelBet(2);
+                    } else if (gameCycle === "flying") {
+                        executeCashout(2);
+                    }
+                }
+            }
+        }
+
+        function placeBet(panelId) {
+            let amt = panelId === 1 ? betAmount1 : betAmount2;
+            if (amt > balance) {
+                showToast("Insufficient fuel credits!");
+                return;
+            }
+
+            const confirmPlacement = () => {
+                if (panelId === 1) {
+                    betPlaced1 = true;
+                    toggleInputControlsState(1, false);
+                    const btn = document.getElementById('btn-1');
+                    btn.className = "action-btn waiting-cancel";
+                    btn.innerHTML = `<span class="main-text">ABORT</span><span class="subtext">Awaiting launch ignition</span>`;
+                } else {
+                    betPlaced2 = true;
+                    toggleInputControlsState(2, false);
+                    const btn = document.getElementById('btn-2');
+                    btn.className = "action-btn waiting-cancel";
+                    btn.innerHTML = `<span class="main-text">ABORT</span><span class="subtext">Awaiting launch ignition</span>`;
+                }
+                showToast(`Mission reservation ৳${amt.toFixed(2)} confirmed!`);
+            };
+
+            if (isDemoMode) {
+                balance -= amt;
+                localStorage.setItem('cosmos_demo_balance', balance.toFixed(2));
+                updateBalanceUI();
+                confirmPlacement();
+            } else {
+                db.ref(`users/${uid}/balance`).set(balance - amt).then(() => {
+                    confirmPlacement();
+                });
+            }
+        }
+
+        function cancelBet(panelId) {
+            let amt = panelId === 1 ? betAmount1 : betAmount2;
+
+            const confirmCancellation = () => {
+                if (panelId === 1) {
+                    betPlaced1 = false;
+                    toggleInputControlsState(1, true);
+                    const btn = document.getElementById('btn-1');
+                    btn.className = "action-btn";
+                    btn.innerHTML = `<span class="main-text">LAUNCH</span><span class="subtext">${betAmount1.toFixed(2)} BDT</span>`;
+                } else {
+                    betPlaced2 = false;
+                    toggleInputControlsState(2, true);
+                    const btn = document.getElementById('btn-2');
+                    btn.className = "action-btn";
+                    btn.innerHTML = `<span class="main-text">LAUNCH</span><span class="subtext">${betAmount2.toFixed(2)} BDT</span>`;
+                }
+                showToast(`Warp sequence aborted. Fuel refunded.`);
+            };
+
+            if (isDemoMode) {
+                balance += amt;
+                localStorage.setItem('cosmos_demo_balance', balance.toFixed(2));
+                updateBalanceUI();
+                confirmCancellation();
+            } else {
+                db.ref(`users/${uid}/balance`).set(balance + amt).then(() => {
+                    confirmCancellation();
+                });
+            }
+        }
+
+        function executeCashout(panelId) {
+            let amt = panelId === 1 ? betAmount1 : betAmount2;
+            let currentWin = amt * activeMultiplier;
+
+            if (panelId === 1) {
+                betPlaced1 = false;
+                toggleInputControlsState(1, true);
+                const btn = document.getElementById('btn-1');
+                btn.disabled = true;
+                btn.className = "action-btn";
+                btn.innerHTML = `<span class="main-text">ESCAPED</span><span class="subtext">৳${currentWin.toFixed(2)}</span>`;
+            } else {
+                betPlaced2 = false;
+                toggleInputControlsState(2, true);
+                const btn = document.getElementById('btn-2');
+                btn.disabled = true;
+                btn.className = "action-btn";
+                btn.innerHTML = `<span class="main-text">ESCAPED</span><span class="subtext">৳${currentWin.toFixed(2)}</span>`;
+            }
+
+            const confirmCashout = () => {
+                if (!isDemoMode) {
+                    // Unique selection tag to distinguish in general reports
+                    db.ref(`bets/${uid}`).push({
+                        roundId: String(Date.now()),
+                        selection: "Cosmos Rocket Flight",
+                        amount: amt,
+                        status: "won",
+                        multiplier: activeMultiplier.toFixed(2),
+                        timestamp: Date.now()
+                    });
+                }
+                showToast(`Successful Escape! ৳${currentWin.toFixed(2)} secured at ${activeMultiplier.toFixed(2)}x`);
+            };
+
+            if (isDemoMode) {
+                balance += currentWin;
+                localStorage.setItem('cosmos_demo_balance', balance.toFixed(2));
+                updateBalanceUI();
+                confirmCashout();
+            } else {
+                db.ref(`users/${uid}/balance`).set(balance + currentWin).then(() => {
+                    confirmCashout();
+                });
+            }
+        }
+
+        function evaluateAutoBets() {
+            autoBet1 = document.getElementById('auto-bet-toggle-1').checked;
+            autoBet2 = document.getElementById('auto-bet-toggle-2').checked;
+
+            if (autoBet1 && !betPlaced1) {
+                placeBet(1);
+            } else if (betPlaced1) {
+                toggleInputControlsState(1, false);
+                const btn = document.getElementById('btn-1');
+                btn.className = "action-btn waiting-cancel";
+                btn.disabled = false;
+                btn.innerHTML = `<span class="main-text">ABORT</span><span class="subtext">Awaiting launch ignition</span>`;
+            } else {
+                toggleInputControlsState(1, true);
+                const btn = document.getElementById('btn-1');
+                btn.className = "action-btn";
+                btn.disabled = false;
+                btn.innerHTML = `<span class="main-text">LAUNCH</span><span class="subtext">${betAmount1.toFixed(2)} BDT</span>`;
+            }
+
+            if (autoBet2 && !betPlaced2) {
+                placeBet(2);
+            } else if (betPlaced2) {
+                toggleInputControlsState(2, false);
+                const btn = document.getElementById('btn-2');
+                btn.className = "action-btn waiting-cancel";
+                btn.disabled = false;
+                btn.innerHTML = `<span class="main-text">ABORT</span><span class="subtext">Awaiting launch ignition</span>`;
+            } else {
+                toggleInputControlsState(2, true);
+                const btn = document.getElementById('btn-2');
+                btn.className = "action-btn";
+                btn.disabled = false;
+                btn.innerHTML = `<span class="main-text">LAUNCH</span><span class="subtext">${betAmount2.toFixed(2)} BDT</span>`;
+            }
+        }
+
+        function evaluateAutoCashouts() {
+            const autoCashoutActive1 = document.getElementById('auto-cashout-toggle-1').checked;
+            const autoCashoutActive2 = document.getElementById('auto-cashout-toggle-2').checked;
+
+            if (autoCashoutActive1 && betPlaced1) {
+                let limitVal = parseFloat(document.getElementById('auto-cashout-val-1').value) || 2.00;
+                if (activeMultiplier >= limitVal) {
+                    executeCashout(1);
+                }
+            }
+            if (autoCashoutActive2 && betPlaced2) {
+                let limitVal = parseFloat(document.getElementById('auto-cashout-val-2').value) || 2.00;
+                if (activeMultiplier >= limitVal) {
+                    executeCashout(2);
+                }
+            }
+        }
+
+        function updateDynamicButtons() {
+            if (betPlaced1 && gameCycle === "flying") {
+                const btn = document.getElementById('btn-1');
+                btn.className = "action-btn cashout";
+                btn.innerHTML = `<span class="main-text">ESCAPE</span><span class="subtext">৳${(betAmount1 * activeMultiplier).toFixed(2)}</span>`;
+            }
+            if (betPlaced2 && gameCycle === "flying") {
+                const btn = document.getElementById('btn-2');
+                btn.className = "action-btn cashout";
+                btn.innerHTML = `<span class="main-text">ESCAPE</span><span class="subtext">৳${(betAmount2 * activeMultiplier).toFixed(2)}</span>`;
+            }
+        }
+
+        function processLostBets() {
+            let currentTarget = _internalSecuredStore.target;
+            
+            const recordLoss = (amt) => {
+                if (!isDemoMode) {
+                    db.ref(`bets/${uid}`).push({
+                        roundId: String(Date.now()),
+                        selection: "Cosmos Rocket Flight",
+                        amount: amt,
+                        status: "lost",
+                        multiplier: currentTarget.toFixed(2),
+                        timestamp: Date.now()
+                    });
+                }
+            };
+
+            if (betPlaced1) {
+                betPlaced1 = false;
+                toggleInputControlsState(1, true);
+                recordLoss(betAmount1);
+            }
+            if (betPlaced2) {
+                betPlaced2 = false;
+                toggleInputControlsState(2, true);
+                recordLoss(betAmount2);
+            }
+
+            const btn1 = document.getElementById('btn-1');
+            btn1.className = "action-btn";
+            btn1.disabled = false;
+            btn1.innerHTML = `<span class="main-text">LAUNCH</span><span class="subtext">${betAmount1.toFixed(2)} BDT</span>`;
+
+            const btn2 = document.getElementById('btn-2');
+            btn2.className = "action-btn";
+            btn2.disabled = false;
+            btn2.innerHTML = `<span class="main-text">LAUNCH</span><span class="subtext">${betAmount2.toFixed(2)} BDT</span>`;
+        }
+
+        window.changeStatsTab = function(tab) {
+            statsTab = tab;
+            document.getElementById('tab-all').classList.toggle('active', tab === 'all');
+            document.getElementById('tab-my').classList.toggle('active', tab === 'my');
+            renderStatsList();
+        }
+
+        function renderStatsList() {
+            const stream = document.getElementById('bets-stream');
+            let html = "";
+
+            if (statsTab === "all") {
+                let activePool = 0;
+
+                activeFakeBets.forEach((fake) => {
+                    activePool += fake.amount;
+                    
+                    if (fake.isCashedOut) {
+                        html += `
+                        <div class="bet-row cashed-out-row">
+                            <div class="bet-user">
+                                <span class="avatar-badge av-${fake.avatarStyle}">${fake.name[0].toUpperCase()}</span>
+                                <span>${fake.name}</span>
+                            </div>
+                            <div class="bet-amount-val">৳${fake.amount.toFixed(2)}</div>
+                            <div class="bet-cashout-status">${fake.targetCashout.toFixed(2)}x <br> <span style="font-size:10px; font-weight:normal;">৳${(fake.amount * fake.targetCashout).toFixed(2)}</span></div>
+                        </div>`;
+                    } else {
+                        html += `
+                        <div class="bet-row">
+                            <div class="bet-user">
+                                <span class="avatar-badge av-${fake.avatarStyle}">${fake.name[0].toUpperCase()}</span>
+                                <span>${fake.name}</span>
+                            </div>
+                            <div class="bet-amount-val">৳${fake.amount.toFixed(2)}</div>
+                            <div class="bet-cashout-status">-</div>
+                        </div>`;
+                    }
+                });
+
+                document.getElementById('stats-total-pool').innerText = "৳ " + activePool.toFixed(2);
+                document.getElementById('total-bets-stats').innerText = activeFakeBets.length + " Pilots";
+                document.getElementById('active-players-count').innerText = (1200 + activeFakeBets.length * 28);
+            } else {
+                document.getElementById('stats-total-pool').innerText = "Mission Logs";
+                document.getElementById('total-bets-stats').innerText = "History Logs";
+
+                if (isDemoMode) {
+                    html = `<div style="text-align:center; padding: 40px; color: var(--text-muted);">Flight history logs not compiled in simulation mode.</div>`;
+                    stream.innerHTML = html;
+                    return;
+                }
+
+                db.ref(`bets/${uid}`).limitToLast(20).once('value', snap => {
+                    let logs = [];
+                    snap.forEach(c => { logs.push(c.val()); });
+                    logs.reverse();
+
+                    if(logs.length === 0) {
+                        html = `<div style="text-align:center; padding: 40px; color: var(--text-muted);">No missions launched yet!</div>`;
+                    } else {
+                        logs.forEach((log) => {
+                            let statusText = log.status === "won" ? `${log.multiplier}x` : "Lost";
+                            let cardClass = log.status === "won" ? "bet-row cashed-out-row" : "bet-row";
+                            let winValDisplay = log.status === "won" ? `৳${(log.amount * parseFloat(log.multiplier)).toFixed(2)}` : "-";
+
+                            html += `
+                            <div class="${cardClass}">
+                                <div class="bet-user">
+                                    <span class="avatar-badge av-3"><i class="fa-solid fa-satellite"></i></span>
+                                    <span>${log.selection}</span>
+                                </div>
+                                <div class="bet-amount-val">৳${parseFloat(log.amount).toFixed(2)}</div>
+                                <div class="bet-cashout-status" style="color: ${log.status === 'won' ? 'var(--success)' : 'var(--rocket-fire)'};">${statusText} <br> <span style="font-size:10px; font-weight:normal; color:#cbd5e1;">${winValDisplay}</span></div>
+                            </div>`;
+                        });
+                    }
+                    stream.innerHTML = html;
+                });
+                return;
+            }
+
+            stream.innerHTML = html;
+        }
+
+        setInterval(() => {
+            if (statsTab === "all") renderStatsList();
+        }, 100);
+
+        window.addEventListener('resize', () => {
+            if (gameCycle !== "flying") {
+                curveLine.setAttribute('d', "M 100 420");
+                curveFill.setAttribute('d', "M 100 420");
+            }
+        });
+
+        startSyncGameLoop();
+    </script>
+</body>
+</html>
